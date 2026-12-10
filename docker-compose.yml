@@ -1,0 +1,38 @@
+# Chạy thử cả ứng dụng + CSDL:  cp .env.docker.example .env && docker compose up -d --build
+# Mở http://localhost:3000. Đặt TRUST_PROXY=true và đặt sau HTTPS khi đưa lên internet.
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wellnest
+      MARIADB_USER: wellnest
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Hãy đặt DB_PASSWORD trong tệp .env (chỉ dùng chữ và số)}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://wellnest:${DB_PASSWORD}@db:3306/wellnest
+      SESSION_SECRET: ${SESSION_SECRET:?Hãy đặt SESSION_SECRET trong tệp .env (openssl rand -base64 48)}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-5}
+    ports:
+      - "3000:3000"
+
+volumes:
+  db-data:

@@ -1,0 +1,12 @@
+{
+  "name": "WellNest",
+  "short_name": "WellNest",
+  "description": "Sổ tay chăm sóc bản thân: nhật ký, giấc ngủ, thói quen.",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F8FC",
+  "theme_color": "#1757ac",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "wellnest-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Kiểm thử trình duyệt thật (Playwright + axe-core). Tách khỏi dự án chính để không kéo trình duyệt vào bản build.",
+  "scripts": { "guest": "node part1-guest.mjs", "account": "node part2-account.mjs", "fake-ai": "node fake-anthropic.mjs" },
+  "devDependencies": { "axe-core": "^4.10.0", "playwright": "^1.50.0" }
+}

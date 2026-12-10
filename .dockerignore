@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+*.log
+e2e/node_modules
+e2e/shots
+database
