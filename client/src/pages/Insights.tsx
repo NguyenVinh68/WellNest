@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { addDays, addMonths, startOfMonth, WEEKDAY_LONG, weekday } from "@shared/dates";
 import { moodMeta, MOODS } from "@shared/domain";
 import { fmt1 } from "@shared/format";
-import { moodSummary, observations } from "@shared/insights";
+import { moodByDate, moodSummary, observations } from "@shared/insights";
 import { BarRows } from "@/components/charts/BarRows";
 import { MoodCalendar } from "@/components/charts/MoodCalendar";
 import { RhythmChart } from "@/components/charts/RhythmChart";
@@ -36,13 +36,13 @@ export default function Insights() {
   const dist = MOODS.map(m => ({ label: `${m.emoji} ${m.label}`, value: ms.counts[m.key] ?? 0 }));
   const distMax = Math.max(1, ...dist.map(d => d.value));
   const byWeekday = useMemo(() => {
+    // Tính theo NGÀY (điểm trung bình của ngày), không theo từng mục: một ngày có cả check-in lẫn nhật ký
+    // trước đây bị đếm hai lần, làm sai cả điểm lẫn chú thích "N ngày".
     const sums = Array.from({ length: 7 }, () => ({ s: 0, n: 0 }));
-    for (const e of bundle.journal) {
-      if (e.date < from || e.date > today || !e.mood) continue;
-      const m = moodMeta(e.mood);
-      if (!m) continue;
-      const w = weekday(e.date);
-      sums[w].s += m.score; sums[w].n++;
+    for (const [date, score] of moodByDate(bundle.journal)) {
+      if (date < from || date > today) continue;
+      const w = weekday(date);
+      sums[w].s += score; sums[w].n++;
     }
     const order = bundle.settings.weekStartsOn === 1 ? [1, 2, 3, 4, 5, 6, 0] : [0, 1, 2, 3, 4, 5, 6];
     return order.map(w => ({ label: WEEKDAY_LONG[w], value: sums[w].n >= 2 ? sums[w].s / sums[w].n : null, note: sums[w].n ? `${sums[w].n} ngày` : undefined }));
@@ -81,7 +81,7 @@ export default function Insights() {
           <section className="sheet p-5" aria-labelledby="dist-title">
             <h2 id="dist-title" className="hand text-xl">Cảm xúc đã ghi</h2>
             <p className="hint mb-3">{ms.avg != null ? `Trung bình ${fmt1(ms.avg)}/5 trên ${ms.days} ngày` : "Chưa có ngày nào ghi cảm xúc"}</p>
-            <BarRows rows={dist} max={distMax} format={v => `${v} ngày`} />
+            <BarRows rows={dist} max={distMax} format={v => `${v} lần`} />
           </section>
           <section className="sheet p-5" aria-labelledby="wd-title">
             <h2 id="wd-title" className="hand text-xl">Tâm trạng theo thứ</h2>

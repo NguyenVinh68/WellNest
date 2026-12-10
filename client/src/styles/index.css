@@ -9,6 +9,7 @@
 @import "@fontsource/playpen-sans/latin-600.css";
 @import "@fontsource/playpen-sans/latin-ext-600.css";
 @import "@fontsource/playpen-sans/vietnamese-600.css";
+@import "./motion.css";
 
 /*
   Hệ thiết kế "vở ô li mực xanh":
@@ -17,10 +18,13 @@
   của kỹ năng dataviz; giá trị cụ thể nằm ở các biến --mood-* và HABIT_COLORS.
 */
 :root {
-  --paper: #f5f8fc;
+  /* Trang vở trắng: dòng kẻ phụ rất nhạt (--grid-fine), ô li chính (--grid), lề đỏ (--margin) */
+  --paper: #ffffff;
   --surface: #ffffff;
-  --grid: #dbe6f3;
-  --line: #d3ddec;
+  --grid-fine: #eef3fb;
+  --grid: #d5e3f5;
+  --line: #cfdcee;
+  --shadow: 0 1px 2px rgb(22 35 63 / .06), 0 6px 16px -6px rgb(22 35 63 / .08);
   --ink: #16233f;
   --ink-2: #4a5a78;
   --accent: #1757ac;
@@ -49,18 +53,10 @@
   --good: #5fd27a; --warn: #f0b35c; --danger: #ff8a85;
   --mood-1: #1d3556; --mood-2: #27508a; --mood-3: #3a74c2; --mood-4: #5b9be6; --mood-5: #9cc7f7;
   --mood-ink-1: #e7edfa; --mood-ink-2: #e7edfa; --mood-ink-3: #ffffff; --mood-ink-4: #0b1220; --mood-ink-5: #0b1220;
+  --grid-fine: #172038; --shadow: none;
   color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0e1525; --surface: #151e33; --grid: #1c2742; --line: #28344f; --ink: #e7edfa; --ink-2: #9fadc9;
-    --accent: #6aabf1; --accent-ink: #0b1220; --accent-soft: #1b2a47; --margin: #b84b4d; --hl: #6b5a12;
-    --good: #5fd27a; --warn: #f0b35c; --danger: #ff8a85;
-    --mood-1: #1d3556; --mood-2: #27508a; --mood-3: #3a74c2; --mood-4: #5b9be6; --mood-5: #9cc7f7;
-    --mood-ink-1: #e7edfa; --mood-ink-2: #e7edfa; --mood-ink-3: #ffffff; --mood-ink-4: #0b1220; --mood-ink-5: #0b1220;
-    color-scheme: dark;
-  }
-}
+/* Mặc định luôn là trang vở trắng; chỉ tối khi người dùng tự chọn "Tối" trong Cài đặt (không tự theo hệ điều hành nữa). */
 
 @theme inline {
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -89,23 +85,32 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .55; }
 
-/* Giấy ô li: chỉ dùng ở khung nội dung chính */
+/* Giấy ô li kiểu vở học sinh: ô lớn 32px kẻ xanh, mỗi ô có 3 dòng kẻ phụ rất nhạt */
 .paper {
   background-color: var(--paper);
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 28px 28px;
-  background-position: -1px -1px;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(var(--grid-fine) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px, 32px 8px;
+  background-position: -1px -1px, -1px -1px, -1px -1px;
 }
+/* Lề đỏ kép bên trái trang, như vở thật (hiện cả trên điện thoại) */
 .margin-line { position: relative; }
-@media (min-width: 1024px) {
-  .margin-line::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--margin); opacity: .5; }
-}
+.margin-line::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 5px; border-left: 1.5px solid var(--margin); border-right: 1.5px solid var(--margin); opacity: .55; pointer-events: none; }
+@media (min-width: 1024px) { .margin-line::before { left: 18px; } }
 .hand { font-family: var(--font-hand); }
 
-/* Tờ giấy: nơi đặt biểu mẫu, biểu đồ, danh sách */
-.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+/* Gáy sổ: hàng lỗ tròn dọc mép phải thanh bên */
+.binder { position: relative; }
+.binder::after { content: ""; position: absolute; top: 0; bottom: 0; right: 10px; width: 10px; pointer-events: none;
+  background-image: radial-gradient(circle at 5px 5px, var(--paper) 0 3.5px, var(--line) 3.5px 4.5px, transparent 5px);
+  background-size: 10px 36px; background-repeat: repeat-y; opacity: .9; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 40px; padding: .5rem 1rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 500; font-size: .9375rem; transition: background-color .12s, border-color .12s; }
+/* Tờ giấy: nơi đặt biểu mẫu, biểu đồ, danh sách – giấy trắng dán trên trang vở */
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 42px; padding: .5rem 1rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 500; font-size: .9375rem; }
 .btn:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
 .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
 .btn-primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); border-color: var(--accent); }
@@ -117,14 +122,19 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .btn-icon.btn-sm { min-width: 32px; padding: .25rem; }
 
 .input, .select, .textarea { width: 100%; min-height: 42px; padding: .5rem .75rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
-.textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
+/* Ô viết nhật ký có dòng kẻ ngang như trang vở; dòng chữ nằm đúng trên dòng kẻ và cuộn theo nội dung. */
+.textarea { min-height: 160px; resize: vertical; line-height: 1.75rem; padding-top: .25rem;
+  background-image: linear-gradient(transparent calc(1.75rem - 1px), var(--grid) calc(1.75rem - 1px));
+  background-size: 100% 1.75rem; background-position: 0 .25rem; background-attachment: local; }
+/* `font: inherit` ở trên đè mất lớp .hand → tiêu đề và nội dung nhật ký chưa bao giờ hiện chữ viết tay. */
+.input.hand, .textarea.hand { font-family: var(--font-hand); }
 .input::placeholder, .textarea::placeholder { color: color-mix(in srgb, var(--ink-2) 75%, transparent); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
 .label { display: block; margin-bottom: .35rem; font-size: .875rem; font-weight: 600; }
 .hint { font-size: .8125rem; color: var(--ink-2); }
 .error { font-size: .875rem; color: var(--danger); }
 
-.chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .25rem .75rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: .9rem; transition: background-color .12s, border-color .12s; }
+.chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .25rem .75rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: .9rem; }
 .chip:hover { border-color: var(--accent); }
 .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
 
@@ -138,11 +148,13 @@ dialog.modal[open] { animation: pop .14s ease-out; }
 @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 
 @media print {
   body { background: #fff; color: #000; }
   .no-print { display: none !important; }
   .paper { background: #fff !important; }
+  .margin-line::before, .binder::after { display: none; }
+  .sheet { box-shadow: none; }
 }

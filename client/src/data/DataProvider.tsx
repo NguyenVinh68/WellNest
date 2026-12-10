@@ -12,6 +12,10 @@ export type DataApi = {
   user: PublicUser | null;
   /** false trong lúc đang xác định phiên đăng nhập / tải dữ liệu lần đầu */
   ready: boolean;
+  /** true khi đã đăng nhập nhưng không tải được dữ liệu tài khoản */
+  loadError: boolean;
+  /** Thử tải lại dữ liệu tài khoản sau khi lỗi. */
+  retryLoad(): void;
   /** Ngày địa phương, tự cập nhật khi qua nửa đêm (bản gốc chốt cứng lúc tải trang). */
   today: string;
   bundle: Bundle;
@@ -63,6 +67,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const bundle = user ? (all.data ?? emptyBundle()) : guest;
   // Nếu máy chủ không phản hồi (me lỗi), vẫn cho dùng chế độ khách thay vì treo màn hình tải.
   const ready = (!me.isLoading || me.isError) && (!user || all.isSuccess);
+  // Đã đăng nhập nhưng tải dữ liệu tài khoản thất bại: trước đây màn hình "Đang tải…" treo mãi.
+  const loadError = !!user && all.isError && !all.data;
 
   const refresh = useCallback(() => utils.data.all.invalidate(), [utils]);
 
@@ -83,7 +89,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const isAccount = !!user;
 
   const api = useMemo<DataApi>(() => ({
-    mode, user, ready, today, bundle, allowRegistration: cfg.data?.allowRegistration ?? true,
+    mode, user, ready, loadError, today, bundle, allowRegistration: cfg.data?.allowRegistration ?? true,
+    retryLoad() { void all.refetch(); },
 
     async saveJournal(i) { if (!isAccount) return guestStore.saveJournal(i); const r = await mJournalSave.mutateAsync(i); await refresh(); return r; },
     async removeJournal(id) { if (!isAccount) return guestStore.removeJournal(id); await mJournalRemove.mutateAsync({ id }); await refresh(); },
@@ -120,7 +127,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     },
     async wipe() { if (!isAccount) return guestStore.wipe(); await mWipe.mutateAsync({ confirm: "XOA" }); await refresh(); },
     async refreshSession() { await utils.auth.me.invalidate(); await utils.data.all.invalidate(); },
-  }), [mode, user, ready, today, bundle, cfg.data, isAccount, utils, refresh, mJournalSave, mJournalRemove, mSleepSave, mSleepRemove, mHabitSave, mHabitArchive, mHabitRemove, mHabitCount, mSettings, mImport, mWipe]);
+  }), [mode, user, ready, loadError, all.refetch, today, bundle, cfg.data, isAccount, utils, refresh, mJournalSave, mJournalRemove, mSleepSave, mSleepRemove, mHabitSave, mHabitArchive, mHabitRemove, mHabitCount, mSettings, mImport, mWipe]);
 
   // Áp giao diện sáng/tối từ cài đặt
   useEffect(() => {

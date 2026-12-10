@@ -1,11 +1,12 @@
 import { CalendarHeart, ChartNoAxesCombined, Ellipsis, ListChecks, LogIn, LogOut, MoonStar, NotebookPen, Settings as SettingsIcon, Share2 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 import { APP_NAME, APP_TAGLINE } from "@shared/domain";
 import { useData } from "@/data/DataProvider";
 import { cn } from "@/lib/cn";
 import { errMsg } from "@/lib/errors";
+import { installMagnetic, useScrollReveal } from "@/lib/motion";
 import { trpc } from "@/lib/trpc";
 import { Modal } from "./Modal";
 
@@ -29,7 +30,7 @@ function useActive() {
 function Brand() {
   return (
     <Link href="/" className="flex items-center gap-2.5 rounded-lg">
-      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden><rect width="64" height="64" rx="14" fill="var(--accent)" /><path d="M14 46c0-12 8-20 18-20s18 8 18 20" fill="none" stroke="var(--accent-ink)" strokeWidth="5" strokeLinecap="round" /><circle cx="32" cy="22" r="5" fill="var(--hl)" /></svg>
+      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden><rect width="64" height="64" rx="14" fill="var(--accent)" /><path className="logo-arc" pathLength={1} d="M14 46c0-12 8-20 18-20s18 8 18 20" fill="none" stroke="var(--accent-ink)" strokeWidth="5" strokeLinecap="round" /><circle className="logo-dot" cx="32" cy="22" r="5" fill="var(--hl)" /></svg>
       <span><span className="hand block text-xl font-semibold leading-none">{APP_NAME}</span><span className="hint hidden leading-tight lg:block">{APP_TAGLINE}</span></span>
     </Link>
   );
@@ -63,16 +64,20 @@ export function Shell({ children }: { children: ReactNode }) {
   const isActive = useActive();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreActive = MORE.some(m => isActive(m.href));
+  const [loc] = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+  useScrollReveal(mainRef, loc);
+  useEffect(() => installMagnetic(), []);
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16.75rem_1fr]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">Bỏ qua điều hướng</a>
 
       {/* Thanh bên – máy tính */}
-      <aside className="no-print sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface px-4 py-5 lg:flex">
+      <aside className="binder no-print sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface py-5 pl-4 pr-9 lg:flex">
         <Brand />
         <nav aria-label="Điều hướng chính" className="mt-7 flex flex-1 flex-col gap-1">
           {[...MAIN, ...MORE].map(n => (
-            <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? "page" : undefined} className={cn("flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[0.95rem] font-medium transition-colors", isActive(n.href) ? "bg-accent-soft text-accent" : "text-ink-2 hover:bg-accent-soft hover:text-ink", n.href === "/share" && "mt-3")}>
+            <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? "page" : undefined} className={cn("nav-link flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[0.95rem] font-medium transition-colors", isActive(n.href) ? "bg-accent-soft text-accent" : "text-ink-2 hover:bg-accent-soft hover:text-ink", n.href === "/share" && "mt-3")}>
               <n.icon size={19} aria-hidden /> {n.label}
             </Link>
           ))}
@@ -85,14 +90,15 @@ export function Shell({ children }: { children: ReactNode }) {
         <Brand />
       </header>
 
-      <main id="main" className="paper margin-line min-w-0 px-4 pb-28 pt-5 sm:px-8 lg:pb-12 lg:pl-12 lg:pr-10 lg:pt-8">
-        <div className="mx-auto max-w-4xl">{children}</div>
+      <main id="main" ref={mainRef} className="paper margin-line min-w-0 px-4 pb-28 pt-5 sm:px-8 lg:pb-12 lg:pl-12 lg:pr-10 lg:pt-8">
+        {/* key theo đường dẫn: mỗi lần đổi trang, khung nội dung chạy lại hiệu ứng lật trang */}
+        <div key={loc} className="page-in mx-auto max-w-4xl">{children}</div>
       </main>
 
       {/* Thanh dưới – điện thoại */}
       <nav aria-label="Điều hướng chính" className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-surface lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         {MAIN.map(n => (
-          <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? "page" : undefined} className={cn("flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium", isActive(n.href) ? "text-accent" : "text-ink-2")}>
+          <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? "page" : undefined} className={cn("tab-link flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium", isActive(n.href) ? "text-accent" : "text-ink-2")}>
             <n.icon size={21} aria-hidden /> {n.label}
           </Link>
         ))}

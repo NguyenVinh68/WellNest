@@ -99,7 +99,7 @@ export function createGuestStore(storage: StorageLike | null) {
       commit({ ...state, habits: state.habits.map(h => (h.id === id ? habit : h)) });
       return habit;
     }
-    if (state.habits.length >= MAX_HABITS) throw new Error(`Tối đa ${MAX_HABITS} thói quen. Hãy lưu trữ bớt thói quen cũ.`);
+    if (state.habits.filter(h => !h.archived).length >= MAX_HABITS) throw new Error(`Tối đa ${MAX_HABITS} thói quen. Hãy lưu trữ bớt thói quen cũ.`);
     const habit: Habit = { id: newId(), ...rest, sortOrder: state.habits.reduce((m, h) => Math.max(m, h.sortOrder), -1) + 1, archived: false };
     commit({ ...state, habits: [...state.habits, habit] });
     return habit;
@@ -147,7 +147,7 @@ export function createGuestStore(storage: StorageLike | null) {
       const k = `${e.date}|${e.kind}|${e.title.trim()}|${e.body}`;
       if (seen.has(k)) continue;
       seen.add(k);
-      journal.push({ id: newId(), createdAt: new Date().toISOString(), date: e.date, kind: e.kind, title: e.title.trim(), body: e.body, mood: e.mood, energy: e.energy, stress: e.stress, tags: [...new Set(e.tags.map(t => t.replace(/^#/, "").toLowerCase()))].slice(0, 8) });
+      journal.push({ id: newId(), createdAt: new Date().toISOString(), date: e.date, kind: e.kind, title: e.title.trim(), body: e.body, mood: e.mood, energy: e.energy, stress: e.stress, tags: [...new Set(e.tags.map(t => t.trim().replace(/^#/, "").toLowerCase()).filter(Boolean))].slice(0, 8) });
       jCount++;
     }
     const sleep = [...base.sleep];

@@ -21,20 +21,33 @@ function Loading() {
   return <div className="grid min-h-[40dvh] place-items-center text-ink-2" role="status">Đang tải…</div>;
 }
 
+function LoadFailed() {
+  const { retryLoad } = useData();
+  return (
+    <div className="grid min-h-[40dvh] place-items-center text-center" role="alert">
+      <div>
+        <p className="hand text-xl">Không tải được dữ liệu tài khoản</p>
+        <p className="mt-1 text-sm text-ink-2">Máy chủ hoặc mạng đang gặp sự cố. Dữ liệu của bạn vẫn an toàn trên máy chủ.</p>
+        <button type="button" className="btn btn-primary mt-4" onClick={retryLoad}>Thử lại</button>
+      </div>
+    </div>
+  );
+}
+
 /** Trang dữ liệu chỉ vẽ khi đã có dữ liệu; trang đăng nhập/đăng ký thì không bị gỡ khỏi cây trong lúc tải. */
 function Ready({ children }: { children: ReactNode }) {
-  const { ready } = useData();
-  return ready ? <>{children}</> : <Loading />;
+  const { ready, loadError } = useData();
+  return ready ? <>{children}</> : loadError ? <LoadFailed /> : <Loading />;
 }
 
 function Gate() {
-  const { ready } = useData();
+  const { ready, loadError } = useData();
   useReminders();
   // Màn hình chờ toàn trang chỉ dùng cho lần khởi động đầu. Sau đó (ví dụ vừa đăng nhập xong và đang
   // tải dữ liệu tài khoản) khung giữ nguyên để AuthPage không bị gỡ và mất hộp thoại "chuyển dữ liệu khách".
   const [booted, setBooted] = useState(false);
   useEffect(() => { if (ready) setBooted(true); }, [ready]);
-  if (!ready && !booted) return <div className="grid min-h-dvh place-items-center bg-paper"><Loading /></div>;
+  if (!ready && !booted && !loadError) return <div className="grid min-h-dvh place-items-center bg-paper"><Loading /></div>;
   return (
     <Shell>
       <Suspense fallback={<Loading />}>

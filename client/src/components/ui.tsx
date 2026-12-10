@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { MOODS, type MoodKey } from "@shared/domain";
 import { cn } from "@/lib/cn";
 
@@ -76,7 +76,18 @@ export function PageHeader({ title, children, sub }: { title: string; sub?: Reac
   return (
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="hand text-3xl leading-tight">{title}</h1>
+        {/* Text reveal từng chữ + nét bút dạ vẽ dưới + ngôi sao lơ lửng. aria-label giữ tiêu đề nguyên vẹn cho trình đọc màn hình. */}
+        <div className="relative isolate inline-block">
+          <h1 className="hand text-3xl leading-tight" aria-label={title}>
+            {title.split(" ").map((w, i, all) => (
+              <span key={i} aria-hidden>
+                <span className="tr-word"><span style={{ "--i": i } as CSSProperties}>{w}</span></span>{i < all.length - 1 ? " " : ""}
+              </span>
+            ))}
+          </h1>
+          <svg className="ink-underline" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden><path pathLength={1} d="M3 8 C 40 3, 85 11, 128 6 S 182 4, 197 7" /></svg>
+          <svg className="doodle doodle-star" viewBox="0 0 24 24" aria-hidden><path d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6L2.7 9.3l6.7-.6z" fill="var(--hl)" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+        </div>
         {sub && <p className="mt-1 text-ink-2">{sub}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}

@@ -58,7 +58,8 @@ export default function SharePage() {
     try { await revoke.mutateAsync({ id }); await utils.share.list.invalidate(); toast.success("Đã thu hồi – liên kết này không còn mở được"); } catch (err) { toast.error(errMsg(err)); }
   }
   const nothing = !inc.includeSleep && !inc.includeMood && !inc.includeHabits && !inc.includeJournalText;
-  const Check1 = ({ k, label: l, hint }: { k: keyof typeof inc; label: string; hint?: string }) => (
+  // Hàm dựng (không phải component): khai báo component bên trong render sẽ khiến React gỡ/lắp lại ô tick mỗi lần bấm, làm mất tiêu điểm bàn phím.
+  const check1 = ({ k, label: l, hint }: { k: keyof typeof inc; label: string; hint?: string }) => (
     <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
       <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--accent)]" checked={inc[k]} onChange={e => setInc(s => ({ ...s, [k]: e.target.checked }))} />
       <span><span className="block font-medium">{l}</span>{hint && <span className="hint">{hint}</span>}</span>
@@ -98,10 +99,10 @@ export default function SharePage() {
           </div>
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">Dữ liệu được chia sẻ</legend>
-            <Check1 k="includeSleep" label="Giấc ngủ" hint="Giờ đi ngủ, giờ dậy, chất lượng" />
-            <Check1 k="includeMood" label="Cảm xúc" hint="Chỉ nhãn cảm xúc theo ngày, không kèm chữ" />
-            <Check1 k="includeHabits" label="Thói quen" hint="Tên thói quen và số lần hoàn thành" />
-            <Check1 k="includeJournalText" label="Nội dung nhật ký" hint="Tiêu đề, nội dung và nhãn – cân nhắc kỹ, đây là phần riêng tư nhất" />
+            {check1({ k: "includeSleep", label: "Giấc ngủ", hint: "Giờ đi ngủ, giờ dậy, chất lượng" })}
+            {check1({ k: "includeMood", label: "Cảm xúc", hint: "Chỉ nhãn cảm xúc theo ngày, không kèm chữ" })}
+            {check1({ k: "includeHabits", label: "Thói quen", hint: "Tên thói quen và số lần hoàn thành" })}
+            {check1({ k: "includeJournalText", label: "Nội dung nhật ký", hint: "Tiêu đề, nội dung và nhãn – cân nhắc kỹ, đây là phần riêng tư nhất" })}
           </fieldset>
           <button className="btn btn-primary w-full" disabled={create.isPending || nothing || !label.trim()}>{create.isPending ? "Đang tạo…" : "Tạo liên kết"}</button>
           <p className="hint flex gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden /> Người xem không cần tài khoản, chỉ thấy bản chụp tại thời điểm tạo và không truy cập được dữ liệu gốc của bạn.</p>

@@ -127,7 +127,7 @@ export default function SettingsPage() {
             </Field>
             <div><span className="mb-1.5 block text-sm font-medium">Tuần bắt đầu từ</span><Segmented label="Tuần bắt đầu từ" value={draft.weekStartsOn} onChange={v => set("weekStartsOn", v)} options={[{ value: 1, label: "Thứ hai" }, { value: 0, label: "Chủ nhật" }]} /></div>
           </div>
-          <div><span className="mb-1.5 block text-sm font-medium">Giao diện</span><Segmented label="Giao diện" value={draft.theme} onChange={v => set("theme", v)} options={[{ value: "system", label: "Theo thiết bị" }, { value: "light", label: "Sáng" }, { value: "dark", label: "Tối" }]} /></div>
+          <div><span className="mb-1.5 block text-sm font-medium">Giao diện</span><Segmented label="Giao diện" value={draft.theme === "dark" ? "dark" : "light"} onChange={v => set("theme", v)} options={[{ value: "light", label: "Trang vở (trắng)" }, { value: "dark", label: "Tối" }]} /></div>
         </Section>
 
         <Section id="s-rem" title="Nhắc nhở">
@@ -167,10 +167,14 @@ export default function SettingsPage() {
 
         {mode === "account" && (
           <Section id="s-sec" title="Tài khoản và bảo mật">
-            <form className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" onSubmit={async e => { e.preventDefault(); try { await changePassword.mutateAsync(pw); setPw({ current: "", next: "" }); await refreshSession(); toast.success("Đã đổi mật khẩu. Các thiết bị khác sẽ bị đăng xuất."); } catch (err) { toast.error(errMsg(err)); } }}>
+            {/* items-start + nhãn ẩn cho nút: ô nhập và nút luôn cùng một hàng, dòng gợi ý dưới "Mật khẩu mới" không đẩy lệch cột. */}
+            <form className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-start" onSubmit={async e => { e.preventDefault(); try { await changePassword.mutateAsync(pw); setPw({ current: "", next: "" }); await refreshSession(); toast.success("Đã đổi mật khẩu. Các thiết bị khác sẽ bị đăng xuất."); } catch (err) { toast.error(errMsg(err)); } }}>
               <Field label="Mật khẩu hiện tại" htmlFor="s-pw1"><input id="s-pw1" type="password" className="input" autoComplete="current-password" value={pw.current} onChange={e => setPw(p => ({ ...p, current: e.target.value }))} /></Field>
               <Field label="Mật khẩu mới" htmlFor="s-pw2" hint={`Ít nhất ${PASSWORD_MIN} ký tự`}><input id="s-pw2" type="password" className="input" autoComplete="new-password" minLength={PASSWORD_MIN} value={pw.next} onChange={e => setPw(p => ({ ...p, next: e.target.value }))} /></Field>
-              <button className="btn" disabled={!pw.current || pw.next.length < PASSWORD_MIN || changePassword.isPending}>Đổi mật khẩu</button>
+              <div>
+                <span className="label invisible hidden sm:block" aria-hidden>&nbsp;</span>
+                <button className="btn w-full sm:w-auto" disabled={!pw.current || pw.next.length < PASSWORD_MIN || changePassword.isPending}>Đổi mật khẩu</button>
+              </div>
             </form>
             <div className="border-t border-dashed border-line pt-4"><button className="btn btn-danger" onClick={() => setDelOpen(true)}>Xóa tài khoản…</button></div>
           </Section>

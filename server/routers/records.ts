@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, eq, max } from "drizzle-orm";
+import { and, eq, isNull, max } from "drizzle-orm";
 import { z } from "zod";
 import { sleepDurationMin } from "@shared/dates";
 import { habitCountInput, habitInput, journalInput, settingsSchema, sleepInput, isIsoDateString } from "./_inputs";
@@ -67,7 +67,8 @@ export const habitsRouter = router({
       await db.update(habits).set(v).where(and(eq(habits.id, id), eq(habits.userId, uid)));
     } else {
       const rows = await db.select({ n: max(habits.sortOrder) }).from(habits).where(eq(habits.userId, uid));
-      const active = await db.select({ id: habits.id }).from(habits).where(eq(habits.userId, uid));
+      // Chỉ đếm thói quen đang hoạt động: thông báo lỗi khuyên "lưu trữ bớt", nên thói quen đã lưu trữ không được tính.
+      const active = await db.select({ id: habits.id }).from(habits).where(and(eq(habits.userId, uid), isNull(habits.archivedAt)));
       if (active.length >= MAX_ACTIVE_HABITS) throw new TRPCError({ code: "BAD_REQUEST", message: `Tối đa ${MAX_ACTIVE_HABITS} thói quen. Hãy lưu trữ bớt thói quen cũ.` });
       [{ id }] = await db.insert(habits).values({ ...v, userId: uid, sortOrder: (rows[0]?.n ?? -1) + 1 }).$returningId();
     }
