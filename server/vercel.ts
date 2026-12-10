@@ -26,7 +26,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     app(req as never, res as never);
   } catch (e) {
     ready = null; // lần sau thử khởi tạo lại (ví dụ CSDL vừa tạm mất kết nối)
-    console.error(e instanceof Error ? e.message : e);
+    // Drizzle bọc lỗi MySQL trong `cause`: in cả mã và thông điệp gốc (không chứa chuỗi kết nối) để chẩn đoán được.
+    const cause = (e as { cause?: { code?: string; errno?: number; sqlMessage?: string; message?: string } } | null)?.cause;
+    console.error(e instanceof Error ? e.message : e, cause ? `\nNguyên nhân: ${cause.code ?? ""} ${cause.errno ?? ""} ${cause.sqlMessage ?? cause.message ?? ""}` : "");
     res.statusCode = 503;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.end(JSON.stringify({ error: { message: "Máy chủ chưa sẵn sàng. Hãy thử lại sau ít phút." } }));
