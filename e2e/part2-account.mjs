@@ -189,7 +189,7 @@ await step("an toàn: người dùng khác không thấy dữ liệu của A", a
   await C.locator("#a-name").fill("Người thứ hai");
   await C.locator("#a-email").fill("c-" + email); await C.locator("#a-pw").fill(PW1);
   await C.getByRole("button", { name: "Tạo tài khoản" }).last().click();
-  await C.waitForURL(u => u.pathname === "/", { timeout: 8000 });
+  await C.waitForURL(u => u.pathname === "/story", { timeout: 8000 }); // đăng ký xong mở câu chuyện trước
   await C.goto(BASE + "/journal");
   await C.getByText("Trang đầu tiên còn trống").waitFor({ timeout: 6000 });
   check("an toàn: tài khoản mới không thấy nhật ký của A", true);

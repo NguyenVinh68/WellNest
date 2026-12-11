@@ -1,4 +1,51 @@
-import { useLayoutEffect, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/**
+ * Tiến độ cuộn của một "đường ray" kể chuyện (phần tử cao nhiều màn hình chứa khung sticky).
+ * Mỗi khung hình đặt lên `track`:
+ *   --p      tiến độ toàn bộ 0→1
+ *   ...      các biến do `vars(p)` trả về (trang tự quyết: độ đêm, góc mặt trời…)
+ * và lên từng cảnh `[data-scene]` biến --q (tiến độ riêng của cảnh đó, 0→1).
+ * `vars` nên ổn định (khai báo ngoài component hoặc bọc useCallback) để effect không chạy lại.
+ * React chỉ render lại khi đổi cảnh (trả về chỉ số cảnh đang mở), không render theo từng pixel cuộn.
+ */
+export function useStoryProgress(track: RefObject<HTMLElement | null>, scenes: number, vars: (p: number) => Record<string, number>) {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    if (prefersReducedMotion()) {
+      el.style.setProperty("--p", "1");
+      for (const [k, val] of Object.entries(vars(1))) el.style.setProperty(k, String(val));
+      el.querySelectorAll<HTMLElement>("[data-scene]").forEach(s => s.style.setProperty("--q", "1"));
+      return;
+    }
+    const sceneEls = Array.from(el.querySelectorAll<HTMLElement>("[data-scene]"));
+    let raf = 0;
+    let last = -1;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const span = r.height - innerHeight;
+      const p = span > 0 ? clamp01(-r.top / span) : 0;
+      el.style.setProperty("--p", p.toFixed(4));
+      for (const [k, val] of Object.entries(vars(p))) el.style.setProperty(k, val.toFixed(4));
+      // Mỗi cảnh chiếm một khoảng bằng nhau; --q chạy 0→1 trong khoảng của nó.
+      const pos = p * scenes;
+      sceneEls.forEach((s, i) => s.style.setProperty("--q", clamp01(pos - i).toFixed(4)));
+      const idx = Math.min(scenes - 1, Math.floor(pos));
+      if (idx !== last) { last = idx; setActive(idx); }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
+  }, [track, scenes, vars]);
+  return active;
+}
 
 export const prefersReducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 

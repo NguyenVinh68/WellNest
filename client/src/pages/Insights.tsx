@@ -9,6 +9,7 @@ import { BarRows } from "@/components/charts/BarRows";
 import { MoodCalendar } from "@/components/charts/MoodCalendar";
 import { RhythmChart } from "@/components/charts/RhythmChart";
 import { Reflection } from "@/components/Reflection";
+import { StoryThread } from "@/components/StoryThread";
 import { MiniMarkdown, PageHeader, Segmented } from "@/components/ui";
 import { useData } from "@/data/DataProvider";
 import { rhythmDays } from "@/data/useDerived";
@@ -59,6 +60,7 @@ export default function Insights() {
       </PageHeader>
 
       <div className="space-y-5">
+        <StoryThread days={days} range={range} />
         <Reflection days={range} />
 
         <section className="sheet p-5" aria-labelledby="obs-title">

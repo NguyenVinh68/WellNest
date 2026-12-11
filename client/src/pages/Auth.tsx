@@ -25,6 +25,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   // Đã đăng nhập mà vẫn vào /login hoặc /register (nhấn Back, mở tab cũ…) → về trang chủ.
   useEffect(() => { if (user && !flow.current) nav("/", { replace: true }); }, [user, nav]);
 
+  // Vừa đăng nhập/đăng ký xong thì mở câu chuyện trước, rồi người dùng bấm "Mở sổ" để vào trang Hôm nay.
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -35,7 +36,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
       else await login.mutateAsync({ email, password });
       await refreshSession();
       if (guestStore.hasUserData()) setOfferImport(true);
-      else { toast.success(isRegister ? "Chào mừng bạn đến với WellNest" : "Đã đăng nhập"); nav("/"); }
+      else { toast.success(isRegister ? "Chào mừng bạn đến với WellNest" : "Đã đăng nhập"); nav("/story"); }
     } catch (err) { flow.current = false; setError(errMsg(err)); } finally { setBusy(false); }
   }
 
@@ -45,7 +46,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
       guestStore.reset();
       toast.success(`Đã chuyển ${r.journal} nhật ký, ${r.sleep} đêm ngủ, ${r.habitLogs} lượt thói quen`);
     } catch (err) { toast.error(errMsg(err)); }
-    nav("/");
+    nav("/story");
   }
 
   return (
@@ -65,8 +66,8 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
         {isRegister ? <>Đã có tài khoản? <Link href="/login" className="font-semibold text-accent underline">Đăng nhập</Link></> : allowRegistration ? <>Chưa có tài khoản? <Link href="/register" className="font-semibold text-accent underline">Đăng ký</Link></> : "Máy chủ này đang tạm đóng đăng ký."}
         {" "}Hoặc <Link href="/" className="underline">tiếp tục ở chế độ khách</Link>.
       </p>
-      <Modal open={offerImport} onClose={() => { setOfferImport(false); nav("/"); }} title="Chuyển dữ liệu trên thiết bị này?"
-        footer={<><button className="btn" onClick={() => { setOfferImport(false); nav("/"); }}>Để sau</button><button className="btn btn-primary" onClick={doImport}>Chuyển vào tài khoản</button></>}>
+      <Modal open={offerImport} onClose={() => { setOfferImport(false); nav("/story"); }} title="Chuyển dữ liệu trên thiết bị này?"
+        footer={<><button className="btn" onClick={() => { setOfferImport(false); nav("/story"); }}>Để sau</button><button className="btn btn-primary" onClick={doImport}>Chuyển vào tài khoản</button></>}>
         <p>Thiết bị này đang có nhật ký, giấc ngủ hoặc thói quen bạn đã ghi ở chế độ khách. Bạn có muốn đưa chúng vào tài khoản không?</p>
         <p className="hint mt-2">Dữ liệu trùng sẽ được bỏ qua, dữ liệu sẵn có trong tài khoản được giữ nguyên.</p>
       </Modal>

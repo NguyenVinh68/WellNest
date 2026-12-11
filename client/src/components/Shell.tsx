@@ -1,4 +1,4 @@
-import { CalendarHeart, ChartNoAxesCombined, Ellipsis, ListChecks, LogIn, LogOut, MoonStar, NotebookPen, Settings as SettingsIcon, Share2 } from "lucide-react";
+import { BookOpenText, CalendarHeart, ChartNoAxesCombined, Ellipsis, ListChecks, LogIn, LogOut, MoonStar, NotebookPen, Settings as SettingsIcon, Share2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
@@ -32,6 +32,15 @@ function Brand() {
     <Link href="/" className="flex items-center gap-2.5 rounded-lg">
       <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden><rect width="64" height="64" rx="14" fill="var(--accent)" /><path className="logo-arc" pathLength={1} d="M14 46c0-12 8-20 18-20s18 8 18 20" fill="none" stroke="var(--accent-ink)" strokeWidth="5" strokeLinecap="round" /><circle className="logo-dot" cx="32" cy="22" r="5" fill="var(--hl)" /></svg>
       <span><span className="hand block text-xl font-semibold leading-none">{APP_NAME}</span><span className="hint hidden leading-tight lg:block">{APP_TAGLINE}</span></span>
+    </Link>
+  );
+}
+
+/** Lối vào duy nhất để xem lại câu chuyện (không nằm trong menu). */
+function StoryButton() {
+  return (
+    <Link href="/story" className="btn btn-ghost btn-sm gap-1.5 text-ink-2 hover:text-ink" title="Xem lại câu chuyện WellNest">
+      <BookOpenText size={16} aria-hidden /> Câu chuyện
     </Link>
   );
 }
@@ -88,9 +97,12 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* Thanh trên – điện thoại */}
       <header className="no-print sticky top-0 z-20 flex items-center justify-between border-b border-line bg-surface/95 px-4 py-2.5 backdrop-blur lg:hidden" style={{ paddingTop: "max(0.625rem, env(safe-area-inset-top))" }}>
         <Brand />
+        <StoryButton />
       </header>
 
       <main id="main" ref={mainRef} className="paper margin-line min-w-0 px-4 pb-28 pt-5 sm:px-8 lg:pb-12 lg:pl-12 lg:pr-10 lg:pt-8">
+        {/* Nút xem lại câu chuyện ở góc trên bên phải (máy tính); trên điện thoại nút nằm ở thanh trên */}
+        <div className="no-print mx-auto mb-1 hidden max-w-4xl justify-end lg:flex"><StoryButton /></div>
         {/* key theo đường dẫn: mỗi lần đổi trang, khung nội dung chạy lại hiệu ứng lật trang */}
         <div key={loc} className="page-in mx-auto max-w-4xl">{children}</div>
       </main>

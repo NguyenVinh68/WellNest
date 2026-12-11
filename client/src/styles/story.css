@@ -1,0 +1,164 @@
+/*
+  Trang kể chuyện "Một ngày trong cuốn sổ".
+  Ba biến điều khiển mọi thứ (do lib/motion.ts › useStoryProgress đặt mỗi khung hình):
+    --p      tiến độ toàn câu chuyện 0→1  (mặt trời đi trên vòng cung)
+    --night  độ đêm 0→1                   (cả trang vở đổi màu, kể cả .sheet, .chip bên trong)
+    --q      tiến độ riêng của từng cảnh   (tranh minh hoạ tự vẽ dần)
+  Chỉ transform/opacity/clip-path/stroke thay đổi theo cuộn; màu nền đổi qua color-mix trên biến.
+*/
+
+.story { --R-ease: cubic-bezier(0.22, 1, 0.36, 1); color: var(--ink); background: var(--paper); }
+
+/* ── Thanh trên ─────────────────────────────────────────── */
+.st-top { position: absolute; inset: 0 0 auto 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; padding: max(.75rem, env(safe-area-inset-top)) clamp(1rem, 4vw, 2.5rem) .75rem; pointer-events: none; }
+.st-top > * { pointer-events: auto; }
+.st-brand { font-size: 1.35rem; font-weight: 600; color: var(--ink); }
+
+/* ── Đường ray + sân khấu ───────────────────────────────── */
+.st-track { position: relative; height: calc(var(--n) * 115vh + 100vh); }
+.st-stage {
+  /* Bảng màu trang vở pha dần sang đêm. Mọi thành phần dùng biến (sheet, chip, chữ) tự đổi theo. */
+  --nt: calc(var(--night, 0) * 100%);
+  /* Màu chữ đổi theo đường dốc hơn nền: lật hẳn quanh night = .5 để chữ và nền không cùng xám ở giữa chừng */
+  --ti: clamp(0%, calc((var(--night, 0) - .4) * 500%), 100%);
+  --paper: color-mix(in srgb, #0e1525 var(--nt), #ffffff);
+  --surface: color-mix(in srgb, #151e33 var(--nt), #ffffff);
+  --grid: color-mix(in srgb, #1c2742 var(--nt), #d5e3f5);
+  --grid-fine: color-mix(in srgb, #141c30 var(--nt), #eef3fb);
+  --line: color-mix(in srgb, #2c3957 var(--nt), #cfdcee);
+  --ink: color-mix(in srgb, #e7edfa var(--ti), #16233f);
+  --ink-2: color-mix(in srgb, #a9b6cf var(--ti), #4a5a78);
+  --accent: color-mix(in srgb, #8fbff5 var(--ti), #1757ac);
+  --accent-soft: color-mix(in srgb, #1d2d4d var(--nt), #e4eefb);
+  --margin: color-mix(in srgb, #b84b4d var(--nt), #e0585a);
+  position: sticky; top: 0; height: 100dvh; overflow: hidden; color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(var(--grid-fine) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px, 32px 8px;
+  background-position: -1px -1px;
+}
+/* Lề đỏ kép như vở thật */
+.st-stage::before { content: ""; position: absolute; left: clamp(10px, 3vw, 40px); top: 0; bottom: 0; width: 5px; border-inline: 1.5px solid var(--margin); opacity: .55; z-index: 1; }
+
+/* ── Bầu trời: mặt trời đi theo hình elip từ trái sang phải ── */
+.st-sky { position: absolute; inset: 0; pointer-events: none; }
+/* Mặt trời và mặt trăng đi trên cùng một hình elip, mỗi bên theo góc riêng (--sun, --moon: 0 = mọc bên trái, 1 = lặn bên phải) */
+.st-orbit { position: absolute; inset: 0; }
+.st-sun, .st-moon { --ang: calc(var(--t, 0) * 180deg); position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%;
+  translate: calc(50vw - cos(var(--ang)) * 42vw) calc(30dvh - sin(var(--ang)) * 20dvh); }
+.st-sun { --t: var(--sun, 0); }
+.st-moon { --t: var(--moon, 0); }
+.st-sun { background: var(--hl); box-shadow: 0 0 0 10px color-mix(in srgb, var(--hl) 35%, transparent), 0 0 60px 10px color-mix(in srgb, var(--hl) 55%, transparent); opacity: calc(1 - var(--night, 0)); }
+/* Trăng khuyết: một hình tròn sáng bị hình tròn màu nền che mất một góc */
+.st-moon { background: #f3f6ff; opacity: var(--night, 0); box-shadow: 0 0 40px 6px rgb(220 230 255 / .35); }
+.st-moon::after { content: ""; position: absolute; inset: -4px -4px 8px 12px; border-radius: 50%; background: var(--paper); }
+
+.st-clock { position: absolute; right: clamp(1rem, 5vw, 3.5rem); top: calc(max(.75rem, env(safe-area-inset-top)) + 3rem); z-index: 2; font-size: clamp(1.4rem, 3vw, 2.2rem); color: var(--accent); }
+
+/* ── Cảnh ───────────────────────────────────────────────── */
+.st-scene {
+  --a: clamp(0, calc((var(--q, 0) - .04) * 1.55), 1); /* tiến độ tranh: xong ở ~70% khoảng cảnh rồi đứng yên cho người xem */
+  position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding: 22dvh clamp(1.5rem, 7vw, 6rem) 10dvh clamp(2rem, 8vw, 7rem);
+  opacity: 0; pointer-events: none; transition: opacity 450ms ease;
+}
+.st-scene[data-active] { opacity: 1; pointer-events: auto; }
+@media (min-width: 900px) {
+  .st-scene { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; padding-top: 14dvh; max-width: 1240px; margin-inline: auto; }
+}
+
+.st-time { display: none; color: var(--accent); font-size: 1.1rem; } /* đồng hồ lớn đã hiện giờ; chỉ dùng khi giảm chuyển động */
+.st-title { margin-top: .25rem; font-size: clamp(2.05rem, 4.8vw, 3.75rem); line-height: 1.12; font-weight: 600; text-wrap: balance; }
+/* Chữ chỉ trượt lên khi cảnh mở; cảnh khác giữ chữ nằm dưới vạch */
+.st-scene .tr-word > span { animation: none; translate: 0 105%; }
+.st-scene[data-active] .tr-word > span { animation: st-word 900ms var(--R-ease) both; animation-delay: calc(var(--i, 0) * 75ms); }
+@keyframes st-word { from { translate: 0 105%; } to { translate: 0 0; } }
+.st-body { margin-top: 1rem; max-width: 34ch; font-size: 1.075rem; line-height: 1.65; color: var(--ink-2);
+  opacity: 0; translate: 0 10px; transition: opacity 600ms ease 350ms, translate 700ms var(--R-ease) 350ms; }
+.st-scene[data-active] .st-body { opacity: 1; translate: 0 0; }
+
+/* Tờ tranh minh hoạ trượt lên và xoay về thẳng theo tiến độ cảnh */
+.st-art { position: relative; min-height: clamp(220px, 34dvh, 340px); padding: clamp(1rem, 3vw, 2rem); display: grid; place-items: center; overflow: hidden;
+  --in: clamp(0, calc(var(--q, 0) * 4), 1);
+  translate: 0 calc((1 - var(--in)) * 48px); rotate: calc((1 - var(--in)) * -2.5deg); }
+
+/* 1. Bìa sổ mở ra (xoay quanh gáy trái) */
+.st-cover { position: relative; width: min(320px, 70vw); aspect-ratio: 4 / 3; perspective: 1200px; }
+.st-cover-page { position: absolute; inset: 0; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); padding: 1.25rem 1.5rem; }
+.st-cover-date { font-size: 1.6rem; }
+.st-ink { width: 80%; margin-top: .25rem; overflow: visible; }
+.st-ink path { fill: none; stroke: var(--hl); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, calc((var(--a) - .45) * 2.2), 1)); }
+.st-cover-lid { position: absolute; inset: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink, #fff); display: grid; place-items: center; font-size: 2rem;
+  transform-origin: left center; backface-visibility: hidden; box-shadow: 6px 8px 24px -10px rgb(10 20 40 / .45);
+  transform: rotateY(calc(clamp(0, calc(var(--a) * 1.8), 1) * -165deg)); }
+.story .st-scene:first-of-type .st-art { --in: 1; } /* cảnh mở đầu đã nằm sẵn trên bàn */
+
+/* 2. Sáu cảm xúc lần lượt đặt xuống, "Bình yên" được khoanh bằng bút */
+.st-moods { display: flex; flex-wrap: wrap; gap: .6rem; max-width: 26rem; justify-content: center; }
+.st-mood { position: relative; min-height: 44px; padding-inline: .9rem; font-size: 1rem;
+  --m: clamp(0, calc(var(--a) * 5 - var(--k) * .45), 1); opacity: var(--m); translate: 0 calc((1 - var(--m)) * 14px); }
+.st-mood.is-picked { background: color-mix(in srgb, var(--accent-soft) calc(clamp(0, calc((var(--a) - .6) * 4), 1) * 100%), var(--surface)); }
+.st-circle { position: absolute; inset: -10px -14px; width: calc(100% + 28px); height: calc(100% + 20px); overflow: visible; pointer-events: none; }
+.st-circle path { fill: none; stroke: var(--margin); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, calc((var(--a) - .55) * 2.6), 1)); }
+
+/* 3. Tám cốc nước đầy dần, đủ cốc thì ngọn lửa chuỗi ngày bật lên */
+.st-habit { text-align: center; }
+.st-cups { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(.25rem, 1vw, .7rem); width: min(30rem, 78vw); color: var(--ink-2); }
+.st-cup { width: 100%; height: auto; overflow: visible; }
+.st-water { fill: #6aabf1; transform-box: fill-box; translate: 0 calc((1 - clamp(0, calc(var(--a) * 9.5 - var(--k)), 1)) * 100%); }
+.st-count { margin-top: 1.1rem; font-size: 1.35rem; }
+.st-flame { display: inline-block; margin-left: .4rem; font-size: 1rem; color: var(--warn); scale: clamp(0, calc((var(--a) - .86) * 9), 1); }
+
+/* 4. Ba dòng nhật ký được viết ra như ngòi bút đang chạy */
+.st-journal { width: min(26rem, 76vw); }
+.st-line { font-size: clamp(1.15rem, 2.2vw, 1.45rem); line-height: 2.6rem; border-bottom: 1px solid var(--grid);
+  clip-path: inset(0 calc((1 - clamp(0, calc(var(--a) * 3.4 - var(--k)), 1)) * 100%) 0 0); }
+.st-tags { display: flex; gap: .5rem; margin-top: 1rem; opacity: clamp(0, calc((var(--a) - .82) * 7), 1); }
+
+/* 5. Đêm: sao lấp lánh, thanh giấc ngủ kéo dài từ 22:30 tới 06:30 */
+.st-sleep { position: relative; width: min(28rem, 78vw); padding-top: 7rem; }
+.st-star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; opacity: calc(var(--night, 0) * .9);
+  animation: st-twinkle 2.6s ease-in-out infinite; animation-delay: calc(var(--k) * -.37s); }
+@keyframes st-twinkle { 50% { scale: .4; filter: brightness(.6); } }
+.st-bar { height: 22px; border-radius: 11px; background: var(--accent-soft); overflow: hidden; }
+.st-bar-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #3a74c2, #8fbff5); transform-origin: left; scale: clamp(0, calc((var(--a) - .1) * 1.5), 1) 1; }
+.st-bar-axis { display: flex; justify-content: space-between; margin-top: .5rem; font-size: .875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.st-dur { font-size: 1.25rem; color: var(--ink); opacity: clamp(0, calc((var(--a) - .7) * 5), 1); }
+
+/* 6. Một tuần tô màu, nhận xét được bút dạ quét qua */
+.st-review { width: min(28rem, 80vw); }
+.st-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: .45rem; }
+.st-day { aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; font-size: .8rem; font-weight: 600;
+  --d: clamp(0, calc(var(--a) * 9 - var(--k)), 1); scale: var(--d); opacity: var(--d); }
+.st-note { margin-top: 1.25rem; line-height: 1.7; color: var(--ink-2); }
+.st-marker { color: var(--ink); font-weight: 600; background: linear-gradient(transparent 55%, var(--hl) 55% 90%, transparent 90%) no-repeat;
+  background-size: calc(clamp(0, calc((var(--a) - .55) * 2.6), 1) * 100%) 100%; }
+
+/* ── Điều hướng chấm + gợi ý cuộn ───────────────────────── */
+.st-dots { position: absolute; right: clamp(.6rem, 2vw, 1.5rem); top: 50%; translate: 0 -50%; z-index: 3; display: grid; gap: .55rem; }
+@media (max-width: 599px) { .st-dots { display: none; } } /* điện thoại: chấm đè lên chữ, cuộn tay là đủ */
+.st-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--accent); background: transparent; transition: scale 250ms ease, background-color 250ms; }
+.st-dot[aria-current] { background: var(--accent); scale: 1.25; }
+.st-hint { position: absolute; left: 50%; bottom: max(1.25rem, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+.st-hint::after { content: ""; width: 1.5px; height: 28px; background: var(--ink-2); transform-origin: top; animation: st-drip 1.8s ease-in-out infinite; }
+@keyframes st-drip { 0% { scale: 1 0; } 50% { scale: 1 1; transform-origin: top; } 51% { transform-origin: bottom; } 100% { scale: 1 0; transform-origin: bottom; } }
+
+/* ── Kết ────────────────────────────────────────────────── */
+.st-end { position: relative; padding: clamp(4rem, 12vh, 8rem) clamp(2rem, 8vw, 7rem); }
+.st-end h2 { font-size: clamp(2rem, 4.5vw, 3.25rem); font-weight: 600; line-height: 1.15; }
+.st-end p { margin-top: .75rem; max-width: 46ch; color: var(--ink-2); }
+.st-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+
+/* ── Giảm chuyển động: bỏ sân khấu, các cảnh trải ra thành một trang đọc tuần tự, tranh ở trạng thái cuối ── */
+@media (prefers-reduced-motion: reduce) {
+  .st-track { height: auto; }
+  .st-stage { position: static; height: auto; overflow: visible; padding-top: 4rem; }
+  .st-scene { position: relative; opacity: 1; pointer-events: auto; padding-block: 3rem; }
+  .st-scene .tr-word > span { translate: none; }
+  .st-body { opacity: 1; translate: none; }
+  .st-sky, .st-clock, .st-dots, .st-hint { display: none; }
+  .st-time { display: block; }
+}
