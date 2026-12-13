@@ -27,7 +27,7 @@
 - **Có tài khoản:** đồng bộ giữa các thiết bị và tạo liên kết chia sẻ chỉ-đọc cho bác sĩ hay người thân.
 - **Bản demo** chạy chế độ khách: vào **Cài đặt → Thêm dữ liệu mẫu** để có 75 ngày dữ liệu xem thử.
 
-Đây là bản viết lại hoàn toàn từ ý tưởng của **WellNote** (bản zip gốc): giữ ý tưởng, thay toàn bộ phần lõi, sửa các lỗi tìm thấy khi chạy bản gốc, và bổ sung nhiều chức năng.
+WellNest lấy cảm hứng từ **WellNote**. Bạn có thể bắt đầu ở chế độ khách và chuyển dữ liệu vào tài khoản khi muốn đồng bộ.
 
 | | |
 |---|---|
@@ -148,7 +148,7 @@ tests/ · e2e/ · scripts/ · database/schema.sql
 
 | Quyết định | Lý do | Đánh đổi |
 |---|---|---|
-| Ngày là chuỗi `YYYY-MM-DD` (cột `CHAR(10)`), toán ngày bằng UTC trên chuỗi | Hết lỗi "nhật ký nhảy sang ngày khác" do múi giờ. Server **không tự suy ra "hôm nay"**; client gửi lên và server chỉ kiểm tra lệch ≤ 1 ngày | Không dùng được hàm ngày của SQL cho nhóm theo ngày; phải tự viết |
+| Ngày là chuỗi `YYYY-MM-DD` (cột `CHAR(10)`), toán ngày bằng UTC trên chuỗi | Ngày ghi nhật ký được giữ ổn định khi đổi múi giờ. Server **không tự suy ra "hôm nay"**; client gửi lên và server chỉ kiểm tra lệch ≤ 1 ngày | Không dùng được hàm ngày của SQL cho nhóm theo ngày; phải tự viết |
 | tRPC + Zod dùng chung | Đổi một schema, cả form lẫn API cùng đổi; sai kiểu bị `tsc` bắt | Gắn chặt TypeScript; muốn mở API công khai cho bên thứ ba thì cần thêm lớp REST/OpenAPI |
 | Drizzle + migration SQL | Schema là code, có lịch sử, sinh được `schema.sql` | Migration chỉ tiến, không có "down" tự động |
 | scrypt (có sẵn trong Node) | Không thêm phụ thuộc native; chống GPU tốt | Argon2id vẫn là lựa chọn hiện đại hơn nếu chấp nhận phụ thuộc |
@@ -168,7 +168,7 @@ tests/ · e2e/ · scripts/ · database/schema.sql
 - Header: CSP `script-src 'self'` (không script inline), `nosniff`, chặn nhúng khung, HSTS khi HTTPS, `no-store` + `noindex` + `no-referrer` cho đường dẫn `/share/<token>`.
 - Dữ liệu: mọi truy vấn lọc theo `userId`; xóa tài khoản xóa cascade (kể cả liên kết chia sẻ); lỗi nội bộ không lọt ra client ở production.
 - AI: văn bản người dùng bị loại thẻ `<du_lieu>` và prompt hệ thống dặn không làm theo chỉ dẫn nằm trong dữ liệu (giảm – không loại bỏ – nguy cơ prompt injection); prompt **không** chứa email/tên tài khoản.
-- Phụ thuộc: `pnpm audit --prod` → **không có lỗ hổng đã biết** (đã nâng Zod lên 4.x vì bản 3.x dính lỗi "high" về cạn bộ nhớ khi kiểm tra dữ liệu quá lớn, và ghim `minimatch ≥ 11.0.8`).
+- Chạy `pnpm audit --prod` để kiểm tra các thư viện dùng khi vận hành.
 
 ---
 
@@ -193,40 +193,17 @@ node part2-account.mjs             # tài khoản, chia sẻ, AI, bảo mật, d
 ```
 Hai bộ này **tạo tài khoản thật trong CSDL** (bộ thứ hai xóa tài khoản chính khi xong nhưng để lại một tài khoản phụ) nên hãy dùng một CSDL riêng, đừng trỏ vào dữ liệu thật. axe-core chạy trên cả 7 trang ở giao diện sáng, tối và di động 390px: không còn lỗi mức nghiêm trọng.
 
-### Những lỗi mà `tsc` và unit test KHÔNG bắt được (chỉ lộ khi chạy bản build thật)
+### Kiểm tra khi chạy bản build
 
-Đây là phần đáng đọc nhất nếu bạn muốn hiểu khoảng cách giữa "code chạy được" và "code đạt chuẩn sản xuất":
-
-1. **Migration chạy hai lần song song khi khởi động bản build.** Khối "chạy trực tiếp" (`if (import.meta.url === …)`) trong `migrate.ts` bị esbuild gộp vào `dist/server/index.js`, nên cả khối đó lẫn `main()` cùng chạy → "table already exists" và schema dở dang (DDL của MySQL không rollback được). Vitest chạy từ mã nguồn nên không thấy. Sửa: tách CLI sang `migrate-cli.ts` + thêm `GET_LOCK` + test hồi quy.
-2. **CSP production chặn script inline** trong `index.html` (đoạn đặt giao diện sáng/tối) – CSP chỉ bật ở production nên dev không thấy. Sửa: chuyển ra `theme-init.js`.
-3. **Mọi hộp thoại nằm lệch góc trên-trái.** Tailwind v4 xóa `margin: auto` mặc định của `<dialog>`.
-4. **`button { font: inherit }` (ngoài `@layer`) đè cỡ chữ/độ đậm của mọi class tiện ích trên nút** – ví dụ nhãn "Thêm" ở thanh dưới điện thoại to gấp đôi các nhãn còn lại.
-5. **Hộp thoại "chuyển dữ liệu khách vào tài khoản" không bao giờ hiện:** sau khi đăng ký, `ready` tạm về `false` trong lúc tải dữ liệu nên cả trang đăng ký bị gỡ và mất trạng thái.
-6. **Liên kết chia sẻ bị trả `Cache-Control: no-cache`** thay vì `no-store` vì bộ phục vụ SPA ghi đè header đã đặt.
-7. ARIA sai ở lịch tâm trạng (`role="grid"` không có `row`; nhãn không chứa chữ hiển thị).
+- Khởi động máy chủ và xác nhận các migration hoàn tất trước khi nhận yêu cầu.
+- Thử giao diện sáng và tối, mở hộp thoại trên điện thoại và kiểm tra thao tác chuyển dữ liệu từ chế độ khách sau khi đăng ký.
+- Thử liên kết chia sẻ ở cửa sổ riêng tư, kiểm tra chính sách bộ nhớ đệm rồi thu hồi liên kết.
 
 ---
 
-## 6. So với WellNote gốc
+## 6. Giới hạn đã biết – cần đọc trước khi đưa lên mạng công khai
 
-Khi chạy thật bản gốc (Playwright, 16 kiểm tra) có **7 kiểm tra rớt**:
-
-| Lỗi ở bản gốc | Ở WellNest |
-|---|---|
-| Sửa nhật ký cũ làm **đổi ngày sang hôm nay** (2026-12-03 → 2026-12-07) | Giữ nguyên ngày; có test ở cả khách lẫn tài khoản |
-| "Chuỗi duy trì" hiển thị "3 / 3" – là số thói quen hôm nay, không phải chuỗi ngày | Chuỗi thật, tính theo lịch lặp; có test đơn vị |
-| Nút **Cài đặt** và nút chuông **Thông báo** bấm không phản hồi | Trang Cài đặt đầy đủ + nhắc nhở thật |
-| AI tóm tắt luôn báo "Chưa thể tạo…" ngoài môi trường gốc | Bản tóm tắt cục bộ luôn chạy; AI tùy chọn, có hạn mức và kiểm thử với máy chủ giả |
-| Đăng nhập ném lỗi nếu thiếu biến `MANUS_*` (phụ thuộc một nền tảng) | Tự quản lý tài khoản (email + mật khẩu), không phụ thuộc nền tảng nào |
-| Lỗi console (500, lỗi tunnel) | Không có lỗi console/CSP/HTTP bất ngờ trong 87 kiểm tra |
-
-Chức năng mới: lịch lặp theo thứ, bộ đếm có chuỗi/xu hướng, tìm kiếm không dấu, ghi bù ngày cũ, giấc ngủ có độ đều + nợ ngủ, lịch tâm trạng, nhận xét kèm lưu ý nhân quả, chia sẻ có hạn/thu hồi, xuất Excel 4 trang, nhập/xuất JSON, nhập dữ liệu WellNote cũ, nhắc nhở, in PDF, chế độ tối, trợ năng (axe sạch).
-
----
-
-## 7. Giới hạn đã biết – cần đọc trước khi đưa lên mạng công khai
-
-Đây là phân biệt giữa **"chạy được"** và **"đạt chuẩn sản xuất"**:
+Trước khi dùng với tài khoản và dữ liệu thật, hãy xem xét các giới hạn sau.
 
 - **Chưa có quên mật khẩu / xác minh email / 2FA** (cần dịch vụ gửi email). Nếu tự host cá nhân: đặt `ALLOW_REGISTRATION=false` sau khi tạo tài khoản. Nếu mở công khai: thêm luồng email trước.
 - **Rate limiter nằm trong bộ nhớ một tiến trình.** Chạy nhiều instance thì hạn mức nhân lên; cần Redis (hoặc giới hạn ở reverse proxy).
@@ -241,7 +218,7 @@ Chức năng mới: lịch lặp theo thứ, bộ đếm có chuỗi/xu hướng
 
 ---
 
-## 8. Tự học từ dự án này
+## 7. Tự học từ dự án này
 
 **Bài tập (tăng dần độ khó)**
 1. *(Dễ)* Thêm tâm trạng "Biết ơn" (cần sửa `MOODS`, màu, test). Tiêu chí: `pnpm check` và `pnpm test` xanh, biểu đồ hiển thị đúng.
@@ -257,8 +234,8 @@ Chức năng mới: lịch lặp theo thứ, bộ đếm có chuỗi/xu hướng
 - Vì sao ghi `button { font: inherit }` ngoài `@layer` lại phá class `text-[11px]`? (gợi ý: thứ tự ưu tiên của cascade layers)
 - Test Vitest xanh nhưng bản build lỗi – hai môi trường khác nhau ở điểm nào?
 
-## 9. Gợi ý hướng đi sản phẩm
+## 8. Gợi ý hướng đi sản phẩm
 
-WellNest là một công cụ cá nhân tốt để đưa vào portfolio: có cả frontend, backend, CSDL, bảo mật, kiểm thử, triển khai. Nếu muốn đi xa hơn thành sản phẩm: (1) xác định một nhóm người dùng hẹp (ví dụ sinh viên ôn thi, người làm ca đêm) thay vì "mọi người"; (2) đo xem người dùng có quay lại sau 7 ngày không trước khi thêm tính năng; (3) tính năng chia sẻ cho chuyên gia (huấn luyện viên, chuyên viên tâm lý) là hướng có thể thu phí, nhưng đòi hỏi pháp lý/quyền riêng tư nghiêm túc hơn nhiều so với một ứng dụng cá nhân.
+Có thể thử nghiệm lời nhắc theo ca làm việc và theo dõi mức độ hữu ích sau một tuần. Mọi tính năng chia sẻ nhật ký cần để người dùng tự chọn nội dung và chủ động thu hồi quyền truy cập.
 
 Giấy phép: MIT.
