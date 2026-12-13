@@ -1,13 +1,42 @@
-# WellNest – sổ tay chăm sóc bản thân
+<div align="center">
 
-Ứng dụng web ghi **nhật ký cảm xúc, giấc ngủ và thói quen hằng ngày**, kèm phần "Nhìn lại" biến dữ liệu thành các nhận xét thận trọng (không chẩn đoán, không khẳng định nhân quả). Dùng được ngay **không cần tài khoản** (dữ liệu nằm trên thiết bị); đăng ký để đồng bộ giữa các thiết bị và tạo liên kết chia sẻ.
+# 📓 WellNest
+
+**Sổ tay chăm sóc bản thân: nhật ký cảm xúc, giấc ngủ và thói quen hằng ngày**
+
+[**▶ Dùng thử ngay**](https://wellnest-gamma-roan.vercel.app) · [Chức năng](#2-chức-năng) · [Chạy trên máy](#1-chạy-thử-trong-5-phút) · [Triển khai](#triển-khai-lên-vercel--tidb-cloud)
+
+![React 19](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)
+![tRPC 11](https://img.shields.io/badge/tRPC-11-2596be?logo=trpc&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL%20%2F%20TiDB-4479a1?logo=mysql&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-deployed-000?logo=vercel)
+![Tests](https://img.shields.io/badge/tests-53%20passing-2ea44f)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+</div>
+
+<p align="center">
+  <img src="docs/today.jpg" width="49%" alt="Trang Hôm nay: check-in cảm xúc, thói quen và giấc ngủ trên nền giấy kẻ ô">
+  <img src="docs/insights.jpg" width="49%" alt="Trang Nhìn lại: các nhận xét rút ra từ 30 ngày dữ liệu">
+</p>
+
+Ứng dụng web ghi **nhật ký cảm xúc, giấc ngủ và thói quen hằng ngày**. Phần "Nhìn lại" biến dữ liệu thành các nhận xét thận trọng: không chẩn đoán, không khẳng định nhân quả.
+
+- **Không cần tài khoản:** mở ra là dùng, dữ liệu nằm trên thiết bị.
+- **Có tài khoản:** đồng bộ giữa các thiết bị và tạo liên kết chia sẻ chỉ-đọc cho bác sĩ hay người thân.
+- **Bản demo** chạy chế độ khách: vào **Cài đặt → Thêm dữ liệu mẫu** để có 75 ngày dữ liệu xem thử.
 
 Đây là bản viết lại hoàn toàn từ ý tưởng của **WellNote** (bản zip gốc): giữ ý tưởng, thay toàn bộ phần lõi, sửa các lỗi tìm thấy khi chạy bản gốc, và bổ sung nhiều chức năng.
 
-- **Giao diện:** React 19 · Vite 7 · Tailwind v4 · wouter · giao diện "vở ô li mực xanh", sáng/tối
-- **Máy chủ:** Express 4 · tRPC 11 · Drizzle ORM · MySQL/MariaDB
-- **Dùng chung client/server:** TypeScript + Zod (một nguồn sự thật cho kiểu dữ liệu và luật kiểm tra)
-- **Kiểm thử:** 51 test Vitest (chạy trên MariaDB thật) + 87 kiểm tra Playwright/axe trên bản build production
+| | |
+|---|---|
+| **Giao diện** | React 19 · Vite 7 · Tailwind v4 · wouter. Phong cách "trang vở": nền giấy trắng kẻ ô, lề đỏ, lỗ gáy sổ, chữ viết tay. Có chế độ tối |
+| **Chuyển động** | Trang trượt vào, tiêu đề hiện từng chữ, gạch chân vẽ tay, thẻ hiện dần khi cuộn, nút "hút" theo chuột. Tắt hết khi hệ điều hành bật *giảm chuyển động* |
+| **Máy chủ** | Express 4 · tRPC 11 · Drizzle ORM · MySQL / MariaDB / TiDB |
+| **Dùng chung** | TypeScript + Zod: một nguồn sự thật cho kiểu dữ liệu và luật kiểm tra ở cả client lẫn server |
+| **Kiểm thử** | 53 test Vitest (chạy trên MySQL thật) + 87 kiểm tra Playwright/axe trên bản build production |
+| **Triển khai** | Vercel (Build Output API, một hàm Node 22) + TiDB Cloud Starter |
 
 ---
 
@@ -34,6 +63,27 @@ Docker (ứng dụng + MariaDB): `cp .env.docker.example .env`, sửa hai giá t
 > ⚠️ `Dockerfile` và `docker-compose.yml` được viết cẩn thận nhưng **chưa chạy thử** trong môi trường phát triển này (không có Docker daemon). Hãy build thử một lần trước khi tin cậy.
 
 Chỉ có phpMyAdmin (hosting chia sẻ)? Nhập `database/schema.sql` vào CSDL trống. Tệp đã ghi sẵn bảng `__drizzle_migrations` nên bật `AUTO_MIGRATE=true` hay `false` đều an toàn (đã kiểm tra: chạy migrate sau khi nhập tệp này là no-op). Tạo lại tệp sau khi đổi schema: `pnpm db:generate && pnpm db:sql`.
+
+> 💡 MySQL 8.4 dùng xác thực `caching_sha2_password`. Nếu gặp lỗi *"needs RSA public key"*, thêm `?ssl={"rejectUnauthorized":false}` (mã hoá URL: `?ssl=%7B%22rejectUnauthorized%22%3Afalse%7D`) vào cuối `DATABASE_URL` khi chạy trên máy.
+
+### Triển khai lên Vercel + TiDB Cloud
+
+Bản demo chạy theo cách này. Tầng miễn phí của cả hai là đủ dùng.
+
+1. **TiDB Cloud:** tạo cụm *Starter*, rồi chạy `CREATE DATABASE wellnest;` trong SQL Editor. Ở hộp **Connect**, chọn database `wellnest` (đừng để `sys`, vì `sys` chỉ đọc) và chép chuỗi kết nối.
+2. **Vercel:** *Add New → Project*, chọn repo này. `vercel.json` đã đặt sẵn lệnh cài và lệnh build, không cần chọn framework.
+3. **Environment Variables** (Production + Preview):
+
+   | Biến | Giá trị |
+   |---|---|
+   | `DATABASE_URL` | `mysql://USER:PASS@gateway01.<vùng>.prod.aws.tidbcloud.com:4000/wellnest?ssl={"rejectUnauthorized":true}` |
+   | `SESSION_SECRET` | chuỗi ngẫu nhiên ≥ 32 ký tự: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
+
+4. **Deploy.** Lần gọi API đầu tiên sẽ tự chạy migration và tạo bảng. Kiểm tra bằng `https://<tên-miền>/api/health`, kết quả phải là `{"ok":true}`.
+
+Cách hoạt động: `pnpm build:vercel` gọi [`scripts/build-vercel.mjs`](scripts/build-vercel.mjs). Script này đóng gói [`server/vercel.ts`](server/vercel.ts) bằng esbuild thành một hàm Node 22 phục vụ `/api/*`, chép giao diện đã build vào phần tĩnh, và ghi `config.json` chứa các header bảo mật (CSP, HSTS…), cache cho `/assets` và luật chuyển mọi đường dẫn khác về `index.html`. `TRUST_PROXY` mặc định là `true` trên Vercel. Nếu hàm khởi tạo lỗi, nó trả về 503 và ghi nguyên nhân gốc (mã lỗi MySQL) vào *Runtime Logs*.
+
+> Mật khẩu TiDB có ký tự đặc biệt (`@ # / ?`) phải được mã hoá URL, hoặc tạo lại mật khẩu chỉ gồm chữ và số.
 
 ### Biến môi trường (`.env.example`)
 
@@ -126,7 +176,7 @@ tests/ · e2e/ · scripts/ · database/schema.sql
 
 ```bash
 pnpm check        # tsc --noEmit
-pnpm test         # 51 test: 19 logic dùng chung + 31 API trên MariaDB thật + 1 migration song song
+pnpm test         # 53 test: 20 logic dùng chung + 32 API trên CSDL thật + 1 migration song song
 ```
 
 Cần một CSDL `wellnest_test` (xem `tests/setup.ts`; đặt `TEST_DATABASE_URL` nếu khác). Các test API đi qua `createContext` thật với một "trình duyệt giả" giữ cookie, nên phủ cả đăng nhập, phân quyền giữa hai người dùng, hết hạn liên kết, hạn mức AI…
