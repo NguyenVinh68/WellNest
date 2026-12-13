@@ -208,6 +208,72 @@ export function observations(b: Bundle, from: string, to: string, today: string)
   return out.slice(0, 6);
 }
 
+/* ───── Điểm chăm sóc bản thân ───── */
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+export type ScoreCriterion = {
+  id: "sleep" | "bedtime" | "mood" | "habits";
+  label: string;
+  weight: number;
+  /** 0–1, hoặc null khi chưa đủ dữ liệu (tiêu chí đó không tính vào tổng) */
+  value: number | null;
+  note: string;
+};
+/** score: thang 1–10 (một chữ số thập phân), null khi chưa tiêu chí nào đủ dữ liệu */
+export type WellbeingScore = { score: number | null; criteria: ScoreCriterion[] };
+
+/** Quy tỷ lệ 0–1 về thang điểm 1–10, làm tròn 1 chữ số thập phân. */
+export const toTen = (v: number) => Math.round((1 + 9 * clamp01(v)) * 10) / 10;
+
+
+/**
+ * Điểm 1–10 cho một quãng ngày, chấm theo đúng các tiêu chí trang Nhìn lại dùng để nhận xét,
+ * với cùng ngưỡng dữ liệu tối thiểu (để điểm không dựa trên 1–2 ngày ngẫu nhiên):
+ *  - Ngủ đủ (30%):        trung bình giờ ngủ / mục tiêu (dung sai 15 phút như nhận xét "đạt mục tiêu"), cần ≥ 3 đêm
+ *  - Giờ ngủ đều (15%):   độ lệch giờ đi ngủ ≤ 30 phút = trọn điểm, ≥ 90 phút = 0, cần ≥ 4 đêm
+ *  - Tâm trạng (25%):     điểm trung bình 1–5 quy về 0–1, cần ≥ 3 ngày
+ *  - Thói quen (30%):     tỷ lệ hoàn thành các ngày theo lịch (hôm nay chưa xong không tính là trượt), cần ≥ 3 lượt theo lịch
+ * Tiêu chí thiếu dữ liệu bị bỏ ra và trọng số được chia lại cho các tiêu chí còn lại.
+ * Đây là thước đo để tự theo dõi, không phải đánh giá sức khỏe.
+ */
+export function wellbeingScore(b: Bundle, from: string, to: string, today: string): WellbeingScore {
+  const goalMin = Math.round(b.settings.sleepGoalHours * 60);
+  const sl = sleepSummary(b.sleep, from, to, goalMin);
+  const ms = moodSummary(b.journal, from, to);
+  const hs = habitStats(b, from, to, today);
+  const sched = hs.reduce((a, h) => a + h.scheduled, 0);
+  const done = hs.reduce((a, h) => a + h.done, 0);
+
+  const criteria: ScoreCriterion[] = [
+    {
+      id: "sleep", label: "Ngủ đủ giấc", weight: 30,
+      value: sl.nights >= 3 && sl.avgMin != null ? clamp01(sl.avgMin / Math.max(1, goalMin - 15)) : null,
+      note: sl.nights >= 3 && sl.avgMin != null ? `Trung bình ${fmtHours(sl.avgMin)}, mục tiêu ${fmt1(b.settings.sleepGoalHours)} giờ` : `Cần ít nhất 3 đêm (mới có ${sl.nights})`,
+    },
+    {
+      id: "bedtime", label: "Giờ ngủ đều", weight: 15,
+      value: sl.nights >= 4 && sl.bedtimeSdMin != null ? clamp01((90 - sl.bedtimeSdMin) / 60) : null,
+      note: sl.nights >= 4 && sl.bedtimeSdMin != null ? `Lệch khoảng ${fmtDuration(Math.round(sl.bedtimeSdMin))} quanh ${sl.avgBedtime}` : `Cần ít nhất 4 đêm (mới có ${sl.nights})`,
+    },
+    {
+      id: "mood", label: "Tâm trạng", weight: 25,
+      value: ms.days >= 3 && ms.avg != null ? clamp01((ms.avg - 1) / 4) : null,
+      note: ms.days >= 3 && ms.avg != null ? `Trung bình ${fmt1(ms.avg)}/5 trên ${ms.days} ngày` : `Cần ít nhất 3 ngày ghi cảm xúc (mới có ${ms.days})`,
+    },
+    {
+      id: "habits", label: "Thói quen", weight: 30,
+      value: sched >= 3 ? done / sched : null,
+      note: sched >= 3 ? `Hoàn thành ${done}/${sched} lượt theo lịch` : "Cần ít nhất 3 lượt thói quen theo lịch",
+    },
+  ];
+  const counted = criteria.filter(c => c.value != null);
+  const totalW = counted.reduce((a, c) => a + c.weight, 0);
+  // Thang 1–10, một chữ số thập phân: 0% → 1 điểm, 100% → 10 điểm (không có điểm 0, như cách chấm quen thuộc).
+  const score = totalW ? toTen(counted.reduce((a, c) => a + c.weight * c.value!, 0) / totalW) : null;
+  return { score, criteria };
+}
+
 /* ───── Tóm tắt tuần (dùng cho AI và bản tóm tắt cục bộ) ───── */
 
 export type Digest = {

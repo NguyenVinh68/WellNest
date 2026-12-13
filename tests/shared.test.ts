@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays, bedtimeAxis, dateRange, diffDays, inQuietHours, isIsoDate, sleepDurationMin, startOfWeek, todayLocal, weekday } from "@shared/dates";
 import { defaultSettings, journalInput, sleepInput, type Bundle, type Habit } from "@shared/domain";
-import { bucketRates, buildDigest, countMap, habitStats, habitStreaks, localReflection, moodByDate, observations, sleepSummary } from "@shared/insights";
+import { bucketRates, buildDigest, countMap, habitStats, habitStreaks, localReflection, moodByDate, observations, sleepSummary, wellbeingScore } from "@shared/insights";
 
 const habit = (over: Partial<Habit> = {}): Habit => ({ id: "h1", name: "Uống nước", icon: "drop", color: "#257de0", unit: "cốc", target: 8, step: 1, days: "1111111", sortOrder: 0, archived: false, ...over });
 const bundle = (over: Partial<Bundle> = {}): Bundle => ({ version: 2, settings: defaultSettings(), habits: [], habitLogs: [], journal: [], sleep: [], ...over });
@@ -120,6 +120,23 @@ describe("insights", () => {
   it("averages several moods on the same day", () => {
     const mk = (mood: "vui" | "buon") => ({ id: mood, date: "2026-12-07", kind: "note" as const, title: "x", body: "", mood, energy: null, stress: null, tags: [], createdAt: "" });
     expect(moodByDate([mk("vui"), mk("buon")]).get("2026-12-07")).toBe(3);
+  });
+  it("wellbeing score (1–10): null without data, drops thin criteria, renormalizes weights", () => {
+    const from = "2026-12-01", to = "2026-12-07";
+    expect(wellbeingScore(bundle(), from, to, to).score).toBeNull();
+    // 5 đêm ngủ 8 giờ đều đặn lúc 23:00, mục tiêu mặc định 8 giờ → ngủ đủ và giờ đều đều trọn điểm; chưa có tâm trạng/thói quen
+    const w = wellbeingScore(bundle({ sleep: sleeps(5, "23:00", "07:00") }), from, to, to);
+    expect(w.criteria.find(c => c.id === "sleep")!.value).toBe(1);
+    expect(w.criteria.find(c => c.id === "bedtime")!.value).toBe(1);
+    expect(w.criteria.find(c => c.id === "mood")!.value).toBeNull();
+    expect(w.score).toBe(10);
+    // Chỉ 2 đêm → chưa đủ để chấm ngủ đủ (cùng ngưỡng 3 đêm như nhận xét ở trang Nhìn lại)
+    expect(wellbeingScore(bundle({ sleep: sleeps(2, "23:00", "07:00") }), from, to, to).score).toBeNull();
+    // Ngủ 4 giờ mỗi đêm → điểm ngủ đủ khoảng một nửa, không âm
+    const short = wellbeingScore(bundle({ sleep: sleeps(5, "03:00", "07:00") }), from, to, to);
+    expect(short.criteria.find(c => c.id === "sleep")!.value).toBeCloseTo(240 / 465, 3);
+    // ngủ đủ 51,6% (trọng số 30) + giờ ngủ đều 100% (trọng số 15) → 67,7% → 1 + 9 × 0,677 ≈ 7,1/10
+    expect(short.score).toBe(7.1);
   });
   it("local reflection handles empty and non-empty data", () => {
     expect(localReflection(buildDigest(bundle(), "2026-12-07"))).toContain("Chưa có dữ liệu");

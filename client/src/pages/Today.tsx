@@ -1,10 +1,10 @@
 import { Flame, Minus, Pencil, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { formatDateVi } from "@shared/dates";
+import { addDays, formatDateVi } from "@shared/dates";
 import { moodMeta, type Habit, type MoodKey } from "@shared/domain";
-import { fmtDuration } from "@shared/format";
-import { habitStreaks, countOf, scheduledOn, isDone } from "@shared/insights";
+import { fmt1, fmtDuration } from "@shared/format";
+import { habitStreaks, countOf, scheduledOn, isDone, toTen, wellbeingScore } from "@shared/insights";
 import { Link } from "wouter";
 import { RhythmChart } from "@/components/charts/RhythmChart";
 import { JournalEditor, SleepEditor } from "@/components/editors";
@@ -136,6 +136,67 @@ function SleepToday() {
   );
 }
 
+/** Lời đọc điểm: mô tả nhịp tuần, không phán xét con người. */
+function scoreWord(s: number) {
+  return s >= 8 ? "Nhịp tuần rất tốt" : s >= 6 ? "Nhịp tuần khá đều" : s >= 4 ? "Đang lấy lại nhịp" : "Một tuần nhiều thử thách";
+}
+
+/** Chấm điểm 7 ngày qua theo các tiêu chí của trang Nhìn lại (xem wellbeingScore trong shared/insights.ts). */
+function ScoreCard() {
+  const { bundle, today } = useData();
+  const { score, criteria } = useMemo(() => wellbeingScore(bundle, addDays(today, -6), today, today), [bundle, today]);
+  const R = 40;
+  return (
+    <section className="sheet p-5" aria-labelledby="score-title">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 id="score-title" className="hand text-xl">Điểm 7 ngày qua</h2>
+        <Link href="/insights" className="shrink-0 whitespace-nowrap text-sm text-accent underline">Nhìn lại →</Link>
+      </div>
+      {score == null ? (
+        <p className="mt-2 text-sm text-ink-2">Ghi thêm vài ngày giấc ngủ, cảm xúc hoặc thói quen để có điểm đầu tiên.</p>
+      ) : (
+        <>
+          <div className="mt-3 flex items-center gap-4">
+            <div className="relative grid h-24 w-24 shrink-0 place-items-center" role="img" aria-label={`${fmt1(score)} trên 10 điểm`}>
+              <svg viewBox="0 0 96 96" className="absolute inset-0 -rotate-90" aria-hidden>
+                <circle cx="48" cy="48" r={R} fill="none" stroke="var(--grid)" strokeWidth="7" />
+                <circle className="score-ring" cx="48" cy="48" r={R} fill="none" stroke="var(--accent)" strokeWidth="7" strokeLinecap="round" pathLength={1} strokeDasharray="1" style={{ strokeDashoffset: 1 - score / 10 }} />
+              </svg>
+              {/* Số và "/10" xếp dọc để luôn nằm gọn trong lòng vòng (đường kính trong ≈ 73px) */}
+              <span className="flex flex-col items-center leading-none tabular-nums" aria-hidden>
+                <span className="hand text-[1.7rem] font-semibold">{fmt1(score)}</span>
+                <span className="mt-0.5 text-[11px] text-ink-2">/ 10</span>
+              </span>
+            </div>
+            <div className="min-w-0">
+              <p className="font-semibold">{scoreWord(score)}</p>
+              <p className="hint">Từ 4 tiêu chí của trang Nhìn lại.</p>
+            </div>
+          </div>
+          <ul className="mt-4 space-y-2">
+            {criteria.map(c => (
+              <li key={c.id} className="grid grid-cols-[6.5rem_1fr_2.75rem] items-center gap-2 text-sm" title={c.note}>
+                <span className="truncate font-medium">{c.label}</span>
+                <span className="block h-1.5 overflow-hidden rounded-full bg-grid" aria-hidden>
+                  {c.value != null && <span className="score-bar block h-full rounded-full bg-accent" style={{ width: `${Math.round(c.value * 100)}%` }} />}
+                </span>
+                <span className="text-right tabular-nums text-ink-2">{c.value == null ? "–" : fmt1(toTen(c.value))}</span>
+              </li>
+            ))}
+          </ul>
+          <details className="mt-3 text-sm">
+            <summary className="cursor-pointer text-ink-2 hover:text-ink">Cách tính điểm</summary>
+            <ul className="mt-2 space-y-1.5">
+              {criteria.map(c => <li key={c.id} className="hint"><span className="font-medium text-ink">{c.label}</span> ({c.weight}%): {c.note}</li>)}
+            </ul>
+            <p className="hint mt-2">Tỷ lệ đạt được quy về thang 1–10; tiêu chí chưa đủ dữ liệu không tính vào tổng. Để tự theo dõi, không phải đánh giá sức khỏe.</p>
+          </details>
+        </>
+      )}
+    </section>
+  );
+}
+
 export default function Today() {
   const { bundle, today, user } = useData();
   const days = useMemo(() => rhythmDays(bundle, today, 7), [bundle, today]);
@@ -145,9 +206,12 @@ export default function Today() {
       <PageHeader title={formatDateVi(today, { weekday: true })} sub={greeting(user?.displayName ?? null)} />
       <div className="space-y-5">
         <MoodCheckin />
-        <div className="grid items-start gap-5 lg:grid-cols-[1.25fr_1fr]">
+        <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
           <HabitsToday />
-          <SleepToday />
+          <div className="space-y-5">
+            <SleepToday />
+            <ScoreCard />
+          </div>
         </div>
         <section className="sheet p-5" aria-labelledby="week-title">
           <h2 id="week-title" className="hand text-xl">7 ngày gần đây</h2>

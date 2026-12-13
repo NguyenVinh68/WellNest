@@ -16,6 +16,7 @@ const Insights = lazy(() => import("@/pages/Insights"));
 const SharePage = lazy(() => import("@/pages/Share"));
 const SharedView = lazy(() => import("@/pages/SharedView"));
 const Settings = lazy(() => import("@/pages/Settings"));
+const Story = lazy(() => import("@/pages/Story"));
 
 function Loading() {
   return <div className="grid min-h-[40dvh] place-items-center text-ink-2" role="status">Đang tải…</div>;
@@ -74,6 +75,8 @@ export default function App() {
       <Toaster position="top-center" richColors closeButton toastOptions={{ style: { fontFamily: "var(--font-sans)" } }} />
       <Switch>
         {/* Trang xem liên kết chia sẻ: công khai, không có khung điều hướng, không đụng tới dữ liệu của người xem */}
+        {/* Trang kể chuyện: toàn màn hình, không khung điều hướng, không cần dữ liệu */}
+        <Route path="/story">{() => <Suspense fallback={<Loading />}><Story /></Suspense>}</Route>
         <Route path="/share/:token">{p => <Suspense fallback={<Loading />}><SharedView token={p.token} /></Suspense>}</Route>
         <Route>{() => <DataProvider><Gate /></DataProvider>}</Route>
       </Switch>

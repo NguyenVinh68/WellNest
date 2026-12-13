@@ -69,7 +69,33 @@
 dialog.modal[open]::backdrop { animation: fade-in 220ms ease-out; }
 @keyframes fade-in { from { opacity: 0; } }
 
+/* 10. Sợi chỉ câu chuyện (trang Nhìn lại): nét mực tự vẽ từ trái sang phải khi tờ giấy cuộn tới,
+   các chấm ngày bật lên đúng lúc nét bút đi qua (--d tỉ lệ với vị trí ngày), bước ngoặt được khoanh đỏ sau cùng.
+   Trạng thái ẩn chỉ áp dụng khi JS đã gắn .rv – không JS / giảm chuyển động thì mọi thứ hiện sẵn. */
+.thread-path { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.thread-dot { transform-box: fill-box; transform-origin: center; }
+.thread-turn ellipse { fill: none; stroke: var(--margin); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; rotate: -8deg; transform-box: fill-box; transform-origin: center; }
+.thread-beats > li { border-top: 1.5px dashed var(--line); padding-top: .5rem; font-size: .95rem; }
+.thread-beats p { margin-top: .15rem; }
+
+.rv .thread-path, .rv .thread-turn ellipse { stroke-dashoffset: 1; }
+.rv .thread-dot { scale: 0; }
+.rv .thread-beats > li { opacity: 0; }
+.rv.rv-in .thread-path { animation: draw 1700ms var(--ease-in-out) 200ms forwards; }
+.rv.rv-in .thread-dot { animation: pop-in 420ms var(--ease-back) var(--d, 0ms) both; }
+.rv.rv-in .thread-turn ellipse { animation: draw 600ms var(--ease-out) var(--d, 0ms) forwards; }
+.rv.rv-in .thread-beats > li { animation: beat-in 700ms var(--ease-out) var(--d, 0ms) both; }
+@keyframes beat-in { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+
+/* 11. Điểm 7 ngày: vòng điểm tự vẽ tới đúng mức (giá trị cuối nằm ở style inline), thanh tiêu chí mọc từ trái */
+.score-ring { animation: ring-in 1100ms var(--ease-out) 250ms both; }
+@keyframes ring-in { from { stroke-dashoffset: 1; } }
+.score-bar { transform-origin: left; animation: bar-in 800ms var(--ease-out) 400ms both; }
+@keyframes bar-in { from { scale: 0 1; } }
+
 @media print {
   .rv { opacity: 1 !important; transform: none !important; }
+  .thread-path, .thread-turn ellipse { stroke-dashoffset: 0 !important; animation: none !important; }
+  .thread-dot, .thread-beats > li { scale: 1 !important; opacity: 1 !important; animation: none !important; }
   .doodle, .ink-underline { display: none; }
 }
