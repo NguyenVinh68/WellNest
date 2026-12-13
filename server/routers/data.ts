@@ -65,7 +65,7 @@ export async function importBundle(db: Db, userId: number, input: BundleInput, m
       if (seen.has(k)) return false;
       seen.add(k);
       return true;
-    }).map(e => ({ userId, date: e.date, kind: e.kind, title: e.title.trim(), body: e.body, mood: e.mood, energy: e.energy, stress: e.stress, tags: JSON.stringify([...new Set(e.tags.map(t => t.replace(/^#/, "").toLowerCase()).filter(Boolean))].slice(0, 8)) }));
+    }).map(e => ({ userId, date: e.date, kind: e.kind, title: e.title.trim(), body: e.body, mood: e.mood, energy: e.energy, stress: e.stress, tags: JSON.stringify([...new Set(e.tags.map(t => t.trim().replace(/^#/, "").toLowerCase()).filter(Boolean))].slice(0, 8)) }));
     for (const part of chunks(journalRows)) await tx.insert(journalEntries).values(part);
     result.journal = journalRows.length;
 

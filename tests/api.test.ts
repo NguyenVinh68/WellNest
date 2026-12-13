@@ -151,6 +151,16 @@ describe("habits", () => {
     await c.habits.remove({ id: h.id });
     expect((await c.data.all()).habits.find(x => x.id === h.id)).toBeUndefined();
   });
+  it("habit limit counts only active habits, so archiving frees a slot", async () => {
+    const { c } = await reg();
+    const start = (await c.data.all()).habits.length;
+    const made = [];
+    for (let i = start; i < 30; i++) made.push(await c.habits.save({ name: `T${i}`, icon: "sun", color: "#257de0", unit: "", target: 1, step: 1, days: "1111111" }));
+    await expect(c.habits.save({ name: "Thừa", icon: "sun", color: "#257de0", unit: "", target: 1, step: 1, days: "1111111" })).rejects.toThrow(/Tối đa 30/);
+    await c.habits.archive({ id: made[0].id, archived: true });
+    const ok = await c.habits.save({ name: "Mới", icon: "sun", color: "#257de0", unit: "", target: 1, step: 1, days: "1111111" });
+    expect(ok.name).toBe("Mới");
+  });
   it("cannot log against another user's habit", async () => {
     const a = await reg("a@example.com");
     const b = await reg("b@example.com", "B");

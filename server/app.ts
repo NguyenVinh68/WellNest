@@ -8,7 +8,8 @@ import { appRouter } from "./routers";
 import { originGuard, securityHeaders } from "./security";
 import { createContext } from "./trpc";
 
-export async function createApp(): Promise<Express> {
+/** serveClient=false: chỉ phục vụ /api (trên Vercel, giao diện tĩnh do CDN phục vụ). */
+export async function createApp({ serveClient = true }: { serveClient?: boolean } = {}): Promise<Express> {
   const app = express();
   app.disable("x-powered-by");
   if (env.trustProxy) app.set("trust proxy", 1);
@@ -28,7 +29,9 @@ export async function createApp(): Promise<Express> {
   app.use("/api/trpc", originGuard, createExpressMiddleware({ router: appRouter, createContext }));
   app.use("/api", (_req, res) => res.status(404).json({ error: { message: "Không tìm thấy" } }));
 
-  if (env.isProduction) {
+  if (!serveClient) {
+    // Không phục vụ giao diện ở đây.
+  } else if (env.isProduction) {
     const dist = path.resolve(process.cwd(), "dist/public");
     if (!fs.existsSync(path.join(dist, "index.html"))) throw new Error(`Chưa build giao diện: không thấy ${dist}/index.html. Hãy chạy "pnpm build".`);
     app.use("/assets", express.static(path.join(dist, "assets"), { immutable: true, maxAge: "1y", index: false }));

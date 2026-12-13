@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays, bedtimeAxis, dateRange, diffDays, inQuietHours, isIsoDate, sleepDurationMin, startOfWeek, todayLocal, weekday } from "@shared/dates";
 import { defaultSettings, journalInput, sleepInput, type Bundle, type Habit } from "@shared/domain";
-import { buildDigest, countMap, habitStreaks, localReflection, moodByDate, observations, sleepSummary } from "@shared/insights";
+import { bucketRates, buildDigest, countMap, habitStats, habitStreaks, localReflection, moodByDate, observations, sleepSummary } from "@shared/insights";
 
 const habit = (over: Partial<Habit> = {}): Habit => ({ id: "h1", name: "Uống nước", icon: "drop", color: "#257de0", unit: "cốc", target: 8, step: 1, days: "1111111", sortOrder: 0, archived: false, ...over });
 const bundle = (over: Partial<Bundle> = {}): Bundle => ({ version: 2, settings: defaultSettings(), habits: [], habitLogs: [], journal: [], sleep: [], ...over });
@@ -78,6 +78,15 @@ describe("habit streaks", () => {
     const h = habit({ days: "0101000" });
     const l = logs(["2026-12-07", "2026-12-09"]);
     expect(habitStreaks(h, countMap(l), l, "2026-12-09").current).toBe(2);
+  });
+  it("completion rate does not count today as missed while it is still pending", () => {
+    const l = logs(["2026-12-05", "2026-12-06"]);
+    const b = bundle({ habits: [habit()], habitLogs: l });
+    expect(habitStats(b, "2026-12-01", "2026-12-07", "2026-12-07")[0]).toMatchObject({ scheduled: 2, done: 2, rate: 1 });
+    const done = [...l, { habitId: "h1", date: "2026-12-07", count: 8 }];
+    expect(habitStats(bundle({ habits: [habit()], habitLogs: done }), "2026-12-01", "2026-12-07", "2026-12-07")[0]).toMatchObject({ scheduled: 3, done: 3 });
+    const buckets = [{ key: "w", label: "w", from: "2026-12-01", to: "2026-12-07" }];
+    expect(bucketRates(b, null, buckets, "2026-12-07")).toEqual([1]);
   });
 });
 

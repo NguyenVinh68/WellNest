@@ -93,7 +93,7 @@ function Content({ label, expiresAt, snap }: { label: string; expiresAt: Date; s
 
       {hasMood && (
         <section className="sheet p-5"><h2 className="hand text-xl">Cảm xúc đã ghi</h2>
-          <div className="mt-3"><BarRows rows={MOODS.map(m => ({ label: `${m.emoji} ${m.label}`, value: ms.counts[m.key] ?? 0 }))} max={Math.max(1, ...MOODS.map(m => ms.counts[m.key] ?? 0))} format={v => `${v} ngày`} /></div>
+          <div className="mt-3"><BarRows rows={MOODS.map(m => ({ label: `${m.emoji} ${m.label}`, value: ms.counts[m.key] ?? 0 }))} max={Math.max(1, ...MOODS.map(m => ms.counts[m.key] ?? 0))} format={v => `${v} lần`} /></div>
         </section>
       )}
 

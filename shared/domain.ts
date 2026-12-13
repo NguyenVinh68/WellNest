@@ -28,7 +28,7 @@ export const HABIT_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fa
 /* ───── Cài đặt ───── */
 
 export const settingsSchema = z.object({
-  sleepGoalHours: z.number().min(4).max(12).default(8),
+  sleepGoalHours: z.number("Mục tiêu giấc ngủ phải là một con số").min(4, "Mục tiêu giấc ngủ cần từ 4 đến 12 giờ").max(12, "Mục tiêu giấc ngủ cần từ 4 đến 12 giờ").default(8),
   theme: z.enum(["system", "light", "dark"]).default("system"),
   weekStartsOn: z.union([z.literal(0), z.literal(1)]).default(1),
   quietHours: z
@@ -125,10 +125,10 @@ export const habitInput = z.object({
   id: z.string().optional(),
   name: z.string().trim().min(1, "Hãy đặt tên cho thói quen").max(80),
   icon: z.enum(HABIT_ICONS).default("sun"),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default(HABIT_COLORS[0]),
-  unit: z.string().trim().max(24).default(""),
-  target: z.number().int().min(1).max(1000).default(1),
-  step: z.number().int().min(1).max(1000).default(1),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Màu không hợp lệ").default(HABIT_COLORS[0]),
+  unit: z.string().trim().max(24, "Đơn vị tối đa 24 ký tự").default(""),
+  target: z.number("Mục tiêu phải là số").int("Mục tiêu phải là số nguyên").min(1, "Mục tiêu cần từ 1 đến 1000").max(1000, "Mục tiêu cần từ 1 đến 1000").default(1),
+  step: z.number("Bước cộng phải là số").int("Bước cộng phải là số nguyên").min(1, "Mỗi lần bấm + cần từ 1 đến 1000").max(1000, "Mỗi lần bấm + cần từ 1 đến 1000").default(1),
   days: z.string().regex(/^[01]{7}$/).refine(v => v.includes("1"), "Chọn ít nhất một ngày").default("1111111"),
 });
 export type HabitInput = z.infer<typeof habitInput>;

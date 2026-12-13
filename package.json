@@ -10,9 +10,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "NODE_ENV=development tsx watch server/index.ts",
-    "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist/server",
-    "start": "NODE_ENV=production node dist/server/index.js",
+    "dev": "tsx watch server/index.ts",
+    "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist/server \"--banner:js=process.env.NODE_ENV ??= 'production';\"",
+    "build:vercel": "vite build && node scripts/build-vercel.mjs",
+    "start": "node dist/server/index.js",
     "check": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",

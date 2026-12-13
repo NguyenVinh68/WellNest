@@ -11,7 +11,8 @@ const LOCK = "wellnest:migrate";
  * GET_LOCK là khóa tư vấn gắn với một kết nối, tự nhả khi kết nối đứt.
  */
 export async function runMigrations() {
-  const folder = path.resolve(process.cwd(), "drizzle/migrations");
+  // MIGRATIONS_DIR: bản đóng gói cho Vercel đặt thư mục migration cạnh hàm, không theo cwd.
+  const folder = process.env.MIGRATIONS_DIR || path.resolve(process.cwd(), "drizzle/migrations");
   const conn = await getPool().getConnection();
   try {
     const [rows] = await conn.query("SELECT GET_LOCK(?, 60) AS got", [LOCK]);

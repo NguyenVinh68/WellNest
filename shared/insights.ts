@@ -58,8 +58,11 @@ export function habitStats(b: Bundle, from: string, to: string, today: string): 
       if (first && first <= to) {
         for (const d of dateRange(start, to)) {
           if (d > today || !scheduledOn(h, d)) continue;
+          const ok = isDone(h, countOf(counts, h.id, d));
+          // Hôm nay chưa xong thì chưa tính là trượt (giống cách tính chuỗi), để tỷ lệ không tụt mỗi sáng.
+          if (!ok && d === today) continue;
           scheduled++;
-          if (isDone(h, countOf(counts, h.id, d))) done++;
+          if (ok) done++;
         }
       }
       const { current, best } = habitStreaks(h, counts, b.habitLogs, today);
@@ -176,7 +179,9 @@ export function observations(b: Bundle, from: string, to: string, today: string)
     for (const d of dateRange(from, to)) {
       const m = mood.get(d);
       if (m == null || d > today || !scheduledOn(h, d)) continue;
-      (isDone(h, countOf(counts, h.id, d)) ? yes : no).push(m);
+      const ok = isDone(h, countOf(counts, h.id, d));
+      if (!ok && d === today) continue; // hôm nay có thể còn đang làm dở
+      (ok ? yes : no).push(m);
     }
     if (yes.length >= 4 && no.length >= 4) {
       const diff = mean(yes) - mean(no);
@@ -283,8 +288,10 @@ export function bucketRates(b: Bundle, habitId: string | null, buckets: Bucket[]
       if (!first) continue;
       for (const d of dateRange(bk.from > first ? bk.from : first, bk.to < today ? bk.to : today)) {
         if (!scheduledOn(h, d)) continue;
+        const ok = isDone(h, countOf(counts, h.id, d));
+        if (!ok && d === today) continue; // hôm nay chưa xong: chưa tính là trượt
         scheduled++;
-        if (isDone(h, countOf(counts, h.id, d))) done++;
+        if (ok) done++;
       }
     }
     return scheduled ? done / scheduled : null;
