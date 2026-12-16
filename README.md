@@ -1,4 +1,4 @@
-# 📓 WellNest – Nhật ký cảm xúc, giấc ngủ và thói quen
+# WellNest – Nhật ký cảm xúc, giấc ngủ và thói quen
 
 <p align="center">
   <strong>Ghi lại một ngày · Nhìn lại một tuần · Chọn điều muốn chia sẻ</strong><br>
@@ -6,16 +6,16 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white" alt="React 19">
-  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5.9">
-  <img src="https://img.shields.io/badge/tRPC-11-2596BE?logo=trpc&logoColor=white" alt="tRPC 11">
-  <img src="https://img.shields.io/badge/Database-MySQL%20%2F%20TiDB-4479A1?logo=mysql&logoColor=white" alt="Database MySQL / TiDB">
+  <img src="https://img.shields.io/badge/React-19-149ECA" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6" alt="TypeScript 5.9">
+  <img src="https://img.shields.io/badge/tRPC-11-2596BE" alt="tRPC 11">
+  <img src="https://img.shields.io/badge/Database-MySQL%20%2F%20TiDB-4479A1" alt="Database MySQL / TiDB">
   <img src="https://img.shields.io/badge/License-MIT-16866D" alt="License MIT">
 </p>
 
-<p align="center"><a href="https://wellnest-gamma-roan.vercel.app"><strong>Xem bản demo ↗</strong></a></p>
+<p align="center"><a href="https://wellnest-gamma-roan.vercel.app"><strong>Xem bản demo</strong></a></p>
 
-## 📖 Giới thiệu
+## Giới thiệu
 
 WellNest giúp bạn ghi lại tâm trạng, thời gian ngủ và những thói quen đang duy trì. Trang **Hôm nay** tập trung vào những việc có thể cập nhật nhanh. Trang **Nhìn lại** tổng hợp các ghi chép thành biểu đồ và nhận xét theo tuần hoặc tháng.
 
@@ -26,24 +26,24 @@ Bạn có thể bắt đầu ở chế độ khách. Nếu muốn xem cùng nh�
   <img src="docs/insights.jpg" width="49%" alt="Trang Nhìn lại với các nhận xét rút ra từ 30 ngày dữ liệu">
 </p>
 
-> **Thử với dữ liệu mẫu** · Mở **Cài đặt → Thêm dữ liệu mẫu** để xem 75 ngày ghi chép. Các nhận xét mô tả xu hướng trong dữ liệu, không xác định nguyên nhân hay đưa ra chẩn đoán.
+> **Thử với dữ liệu mẫu** · Mở **Cài đặt** và chọn **Thêm dữ liệu mẫu** để xem 75 ngày ghi chép. Các nhận xét mô tả xu hướng trong dữ liệu, không xác định nguyên nhân hay đưa ra chẩn đoán.
 
-## 🧭 Mục lục
+## Mục lục
 
-- [Tính năng](#-tính-năng)
-- [Luồng ghi chép và nhìn lại](#-luồng-ghi-chép-và-nhìn-lại)
-- [Công nghệ](#-công-nghệ)
-- [Cấu trúc thư mục](#-cấu-trúc-thư-mục)
-- [Cài đặt và chạy](#-cài-đặt-và-chạy)
-- [Tài khoản và chia sẻ](#-tài-khoản-và-chia-sẻ)
-- [Cấu hình và an toàn](#-cấu-hình-và-an-toàn)
-- [Kiểm thử](#-kiểm-thử)
-- [Triển khai](#-triển-khai)
-- [Giới hạn hiện tại](#-giới-hạn-hiện-tại)
-- [Tự học từ dự án](#-tự-học-từ-dự-án)
-- [Tác giả](#-tác-giả)
+- [Tính năng](#tính-năng)
+- [Luồng ghi chép và nhìn lại](#luồng-ghi-chép-và-nhìn-lại)
+- [Công nghệ](#công-nghệ)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Cài đặt và chạy](#cài-đặt-và-chạy)
+- [Tài khoản và chia sẻ](#tài-khoản-và-chia-sẻ)
+- [Cấu hình và an toàn](#cấu-hình-và-an-toàn)
+- [Kiểm thử](#kiểm-thử)
+- [Triển khai](#triển-khai)
+- [Giới hạn hiện tại](#giới-hạn-hiện-tại)
+- [Tự học từ dự án](#tự-học-từ-dự-án)
+- [Tác giả](#tác-giả)
 
-## ✨ Tính năng
+## Tính năng
 
 | Khu vực | Chức năng |
 | --- | --- |
@@ -56,7 +56,7 @@ Bạn có thể bắt đầu ở chế độ khách. Nếu muốn xem cùng nh�
 | Dữ liệu | Xuất JSON hoặc Excel gồm 4 trang tính. Nhập JSON theo chế độ gộp hoặc thay thế, hỗ trợ dữ liệu WellNote cũ |
 | Nhắc nhở | Đặt giờ uống nước, hoàn thành thói quen, đi ngủ và khoảng giờ yên tĩnh |
 
-### 🔄 Luồng ghi chép và nhìn lại
+### Luồng ghi chép và nhìn lại
 
 1. Vào **Hôm nay** để chọn tâm trạng và ghi lại vài dòng nếu muốn.
 2. Nhập giờ ngủ tối qua và giờ thức dậy. Ví dụ, từ 23:30 đến 06:30 hôm sau được tính là 7 giờ.
@@ -66,7 +66,7 @@ Bạn có thể bắt đầu ở chế độ khách. Nếu muốn xem cùng nh�
 
 Khi bạn tăng bộ đếm, [DataProvider](client/src/data/DataProvider.tsx) ghi vào trình duyệt ở chế độ khách. Với tài khoản, giao diện cập nhật ngay và xếp hàng các yêu cầu gửi lên máy chủ để giữ đúng thứ tự khi bấm liên tiếp.
 
-## 🧰 Công nghệ
+## Công nghệ
 
 - **React 19, Vite 7, Tailwind CSS 4 và Wouter** tạo giao diện sổ tay, hỗ trợ chế độ tối và giảm chuyển động.
 - **TypeScript, Zod và tRPC 11** dùng chung kiểu dữ liệu giữa biểu mẫu và API.
@@ -74,7 +74,7 @@ Khi bạn tăng bộ đếm, [DataProvider](client/src/data/DataProvider.tsx) gh
 - **SVG và write-excel-file** tạo biểu đồ và báo cáo Excel ngay trong trình duyệt.
 - **Vitest, Playwright và axe-core** kiểm tra nghiệp vụ, các luồng trên trình duyệt và khả năng tiếp cận.
 
-## 🗂 Cấu trúc thư mục
+## Cấu trúc thư mục
 
 ~~~text
 WellNest/
@@ -101,7 +101,7 @@ WellNest/
 └── e2e/                       # Kịch bản kiểm thử trên trình duyệt
 ~~~
 
-## 🚀 Cài đặt và chạy
+## Cài đặt và chạy
 
 ### Yêu cầu
 
@@ -142,7 +142,7 @@ Mở [WellNest](http://localhost:3000) và [kiểm tra API](http://localhost:300
 - **Trong giao diện** · Nút **Thêm dữ liệu mẫu** gộp các bản ghi mẫu vào dữ liệu hiện tại. Nên dùng hồ sơ thử nghiệm riêng để dễ xem biểu đồ.
 - **Từ dòng lệnh** · `pnpm seed:demo` tạo hoặc làm mới tài khoản demo. [Tập lệnh này](scripts/seed-demo.ts) dùng chế độ **thay thế dữ liệu** của tài khoản đích. Không đặt `SEED_EMAIL` trùng với email đang dùng cho nhật ký thật.
 
-## 🔐 Tài khoản và chia sẻ
+## Tài khoản và chia sẻ
 
 | Chế độ | Nơi lưu và phạm vi truy cập |
 | --- | --- |
@@ -159,7 +159,7 @@ Mở [WellNest](http://localhost:3000) và [kiểm tra API](http://localhost:300
 
 Xem [cách tạo và thu hồi bản chia sẻ](server/routers/share.ts).
 
-## ⚙ Cấu hình và an toàn
+## Cấu hình và an toàn
 
 | Biến | Cách dùng |
 | --- | --- |
@@ -180,7 +180,7 @@ Chức năng **Nhờ AI viết lại** cần tài khoản và khóa API trên m�
 
 Tùy chọn đưa nhật ký vào liên kết chia sẻ chỉ áp dụng cho liên kết đó. Nếu muốn giữ nội dung tách khỏi dịch vụ AI, hãy dùng bản tóm tắt mặc định.
 
-## 🧪 Kiểm thử
+## Kiểm thử
 
 Dùng cơ sở dữ liệu riêng, chẳng hạn `wellnest_test`, và đặt `TEST_DATABASE_URL` trong môi trường chạy kiểm thử. Xem [cấu hình Vitest](tests/setup.ts). Các kịch bản trình duyệt tạo tài khoản và bản ghi thật trong cơ sở dữ liệu được cấu hình cho máy chủ thử nghiệm.
 
@@ -217,14 +217,14 @@ Kiểm tra thêm việc gộp nhật ký khách, giao diện di động, chế �
 
 </details>
 
-## ☁ Triển khai
+## Triển khai
 
 - **Node.js** · Chạy `pnpm build` rồi `pnpm start`. Cấu hình cơ sở dữ liệu và khóa phiên riêng cho từng môi trường.
 - **Vercel và TiDB** · Chọn thư mục gốc. [vercel.json](vercel.json) gọi `pnpm run build:vercel`. [Tập lệnh đóng gói](scripts/build-vercel.mjs) tạo hàm Node.js 22 cho `/api/*` và phục vụ phần giao diện tĩnh. Đặt `DATABASE_URL` trỏ tới cơ sở dữ liệu `wellnest` và thêm `SESSION_SECRET`. Kiểm tra `/api/health` sau khi triển khai.
 - **Docker Compose** · Dùng [.env.docker.example](.env.docker.example) để cấu hình `DB_PASSWORD` và `SESSION_SECRET` trong một thư mục triển khai riêng, sau đó chạy `docker compose up -d --build`. Cấu hình Docker chưa được xác nhận bằng một lần chạy thực tế.
 - **Thay đổi lược đồ** · Sau khi sửa [drizzle/schema.ts](drizzle/schema.ts), dùng `pnpm db:generate` và `pnpm db:sql` để cập nhật migration và bản SQL nhập thủ công.
 
-## 🧩 Giới hạn hiện tại
+## Giới hạn hiện tại
 
 - Nội dung nhật ký và bản chụp chia sẻ được lưu dưới dạng văn bản trong cơ sở dữ liệu. Hãy cân nhắc mã hóa dữ liệu lưu trữ và bản sao lưu trước khi dùng với thông tin cá nhân.
 - Xóa dữ liệu trình duyệt có thể làm mất ghi chép của khách. Nên xuất JSON trước khi chuyển máy hoặc chọn **Thay thế tất cả**.
@@ -232,14 +232,14 @@ Kiểm tra thêm việc gộp nhật ký khách, giao diện di động, chế �
 - Chưa có khôi phục mật khẩu qua email, xác minh email hoặc xác thực hai lớp. Bộ đếm giới hạn tần suất hoạt động riêng trên từng tiến trình.
 - Một số màu biểu đồ khó phân biệt trên nền sáng. Nên đọc kèm tên, biểu tượng và bảng số liệu.
 
-## 📚 Tự học từ dự án
+## Tự học từ dự án
 
 1. Đọc [dates.ts](shared/dates.ts) và thử tính thời lượng ngủ khi giờ thức dậy thuộc ngày hôm sau.
 2. Xem [insights.ts](shared/insights.ts) để tìm hiểu cách đếm chuỗi khi thói quen chỉ lặp vào ngày làm việc.
 3. Theo dõi cách [guestStore.ts](client/src/data/guestStore.ts) và [API bản ghi](server/routers/records.ts) xử lý cùng một thao tác.
 4. Thử viết kiểm thử cho giờ yên tĩnh qua nửa đêm, chẳng hạn từ 22:30 đến 07:00.
 
-## 👤 Tác giả
+## Tác giả
 
 **Nguyễn Quang Vinh** · [GitHub](https://github.com/NguyenVinh68)
 
